@@ -1,5 +1,3 @@
-/* eslint @typescript-eslint/no-var-requires: "off" */
-
 const nextJest = require('next/jest');
 
 // next/jest compiles the code with the same SWC setup as `next build` (so no .babelrc is needed) and stubs out
