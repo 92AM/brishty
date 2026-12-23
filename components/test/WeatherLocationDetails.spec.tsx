@@ -5,7 +5,7 @@ import { WEATHER_DETAILS_PAGE_STATIC_MAP_PROPS } from '../../utility/StaticMapPr
 import { daily, nearbyLocations, weatherDetails as weatherDetailsFixture } from './fixtures';
 
 /*
- * The page parts that need a browser (layout with next/head, the leaflet map, the ad and the cookie modal loaders)
+ * The page parts that need a browser (layout with next/head, the leaflet map and the cookie modal loader)
  * are replaced by stand-ins. The weather sections of the page are rendered for real.
  */
 const mockMapLoaderProps = jest.fn();
@@ -24,7 +24,6 @@ jest.mock('../MapLoader', () => ({
         return <div data-testid="map-loader" />;
     },
 }));
-jest.mock('../GoogleAdComponent', () => ({ GoogleAdComponent: () => <div data-testid="google-ad" /> }));
 jest.mock('../CookieModalLoader', () => ({ CookieModalLoader: () => <div data-testid="cookie-modal-loader" /> }));
 
 describe('WeatherLocationDetails', () => {
@@ -74,10 +73,9 @@ describe('WeatherLocationDetails', () => {
             expect(screen.getAllByText('Chance of rain')).toHaveLength(daily.length);
         });
 
-        it('should include the ad and the cookie modal', () => {
+        it('should include the cookie modal', () => {
             render(<WeatherLocationDetails weatherDetails={weatherDetails} />);
 
-            expect(screen.getByTestId('google-ad')).toBeInTheDocument();
             expect(screen.getByTestId('cookie-modal-loader')).toBeInTheDocument();
         });
     });

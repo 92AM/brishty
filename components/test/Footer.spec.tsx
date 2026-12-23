@@ -42,6 +42,13 @@ describe('Footer', () => {
         expect(screen.getByText(/Created by/)).toBeInTheDocument();
     });
 
+    it('should credit Open-Meteo for the weather data, as its licence (CC BY 4.0) requires', () => {
+        render(<Footer />);
+
+        expect(screen.getByText(/Weather data by/)).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Open-Meteo.com' })).toHaveAttribute('href', 'https://open-meteo.com/');
+    });
+
     it('should show the copyright for the current year', () => {
         jest.useFakeTimers('modern');
         jest.setSystemTime(new Date('2031-06-15T12:00:00Z'));

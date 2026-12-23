@@ -26,14 +26,10 @@ describe('Privacy policy page', () => {
         expect(getByText(/own any backend database to store it in/)).toBeInTheDocument();
     });
 
-    it('should be upfront that data may be supplied to Google for targeted adverts', () => {
-        const { getByText } = renderPage(<PrivacyPolicy />);
+    it('should not say data is supplied to Google for adverts, as there are no adverts', () => {
+        const { queryByText } = renderPage(<PrivacyPolicy />);
 
-        expect(
-            getByText(
-                /we may use consumer data and supply to Google in order to display targeted Google advertisements/,
-            ),
-        ).toBeInTheDocument();
+        expect(queryByText(/advertisements/)).not.toBeInTheDocument();
     });
 
     it('should link to the website and to the contact form', () => {

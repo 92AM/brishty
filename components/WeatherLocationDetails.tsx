@@ -11,7 +11,6 @@ import { MapLoader } from './MapLoader';
 import Link from 'next/link';
 import { WEATHER_DETAILS_PAGE_STATIC_MAP_PROPS } from '../utility/StaticMapPropsFactory';
 import { LeftArrowSvg } from './SvgFactory';
-import { GoogleAdComponent } from './GoogleAdComponent';
 import { CookieModalLoader } from './CookieModalLoader';
 
 const WeatherLocationDetails = ({ weatherDetails }: WeatherDetailsProps) => {
@@ -47,7 +46,6 @@ const WeatherLocationDetails = ({ weatherDetails }: WeatherDetailsProps) => {
                 </span>
                 {weatherDetails && <BasicCurrentAndHourlyWeather item={weatherDetails} />}
             </PageContentWrapper>
-            <GoogleAdComponent />
             {mainLocationForMap && (
                 <div className={'z-0 relative'}>
                     <MapLoader

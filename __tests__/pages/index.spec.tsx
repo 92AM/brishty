@@ -16,7 +16,6 @@ import { getLastProps, renderPage } from './helpers';
 
 jest.mock('next/head', () => jest.requireActual('./helpers').nextHeadMock);
 jest.mock('../../components/CookieModalLoader', () => jest.requireActual('./helpers').cookieModalLoaderMock);
-jest.mock('../../components/GoogleAdComponent', () => jest.requireActual('./helpers').googleAdComponentMock);
 jest.mock('../../components/MapLoader', () => jest.requireActual('./helpers').mapLoaderMock);
 jest.mock('../../services/WeatherDetailsService');
 jest.mock('../../services/WorldNewsService');
@@ -87,12 +86,11 @@ describe('Index page', () => {
     });
 
     describe('component', () => {
-        it('should render inside the site layout with the cookie modal and an advert', () => {
+        it('should render inside the site layout with the cookie modal', () => {
             const { getByTestId } = renderPage(<IndexPage {...pageProps} />);
 
             expect(document.title).toEqual('Brishty - search for weather');
             expect(getByTestId('cookie-modal-loader')).toBeInTheDocument();
-            expect(getByTestId('google-ad')).toBeInTheDocument();
         });
 
         it('should invite the user to search for a location', () => {

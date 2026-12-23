@@ -98,6 +98,31 @@ const Footer = () => {
                         </div>
                     </div>
                     <div className="flex justify-between items-center pt-2">
+                        <div className="text-base text-white mb-2">
+                            <span>
+                                Weather data by{' '}
+                                <a
+                                    className="hover:underline"
+                                    href={'https://open-meteo.com/'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Open-Meteo.com
+                                </a>{' '}
+                                (
+                                <a
+                                    className="hover:underline"
+                                    href={'https://creativecommons.org/licenses/by/4.0/'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    CC BY 4.0
+                                </a>
+                                )
+                            </span>
+                        </div>
+                    </div>
+                    <div className="flex justify-between items-center pt-2">
                         <div className="text-base text-white mb-5">
                             <span>
                                 Created by{' '}

@@ -29,13 +29,15 @@ describe('About page', () => {
     });
 
     it.each([
+        ['Open-Meteo.com', 'https://open-meteo.com/'],
         ['Open Weather Map', 'https://openweathermap.org/'],
         ['GeoDB Cities', 'https://rapidapi.com/wirefreethought/api/geodb-cities'],
         ['NY Times', 'https://www.nytimes.com/'],
     ])('should credit %s with a link to their website', (name, href) => {
-        const { getByRole } = renderPage(<About />);
+        const { getAllByRole } = renderPage(<About />);
 
-        expect(getByRole('link', { name })).toHaveAttribute('href', href);
+        // the footer repeats the Open-Meteo credit, so more than one link may have the name
+        expect(getAllByRole('link', { name }).map((link) => link.getAttribute('href'))).toContain(href);
     });
 
     describe('contact form', () => {

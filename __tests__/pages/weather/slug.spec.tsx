@@ -8,7 +8,6 @@ import { getLastProps, renderPage } from '../helpers';
 
 jest.mock('next/head', () => jest.requireActual('../helpers').nextHeadMock);
 jest.mock('../../../components/CookieModalLoader', () => jest.requireActual('../helpers').cookieModalLoaderMock);
-jest.mock('../../../components/GoogleAdComponent', () => jest.requireActual('../helpers').googleAdComponentMock);
 jest.mock('../../../components/MapLoader', () => jest.requireActual('../helpers').mapLoaderMock);
 jest.mock('../../../services/WeatherDetailsService');
 jest.mock('react-bootstrap-typeahead/css/Typeahead.css', () => ({}));
@@ -77,11 +76,10 @@ describe('Weather by geo location page', () => {
     });
 
     describe('component', () => {
-        it('should render inside the site layout with the cookie modal and an advert', () => {
+        it('should render inside the site layout with the cookie modal', () => {
             const { getByTestId } = renderPage(<Weather weatherDetails={LONDON_WEATHER_DETAILS} />);
 
             expect(getByTestId('cookie-modal-loader')).toBeInTheDocument();
-            expect(getByTestId('google-ad')).toBeInTheDocument();
         });
 
         it('should name the location in the title and link back to the home page', () => {

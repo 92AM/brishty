@@ -25,12 +25,6 @@ export default function PrivacyPolicy() {
                             </a>
                         </p>
                         <p>
-                            <span className={'font-semibold'}>
-                                However, we may use consumer data and supply to Google in order to display targeted
-                                Google advertisements on the website.
-                            </span>
-                        </p>
-                        <p>
                             If you have any questions, please do not hesitate to get in touch with us{' '}
                             <a className={'hover:underline'} href={'/about#brishty-contact-form'}>
                                 here

@@ -30,7 +30,14 @@ export default function About() {
                         </p>
                         <ul className="list-disc pl-8">
                             <li>
-                                Weather information are provided by{' '}
+                                Weather forecasts are provided by{' '}
+                                <span className="text-blue-900 hover:underline">
+                                    <Link href={'https://open-meteo.com/'}>Open-Meteo.com</Link>
+                                </span>
+                            </li>
+                            <li>
+                                City lookups, the current weather on the home page and the weather map layers are
+                                provided by{' '}
                                 <span className="text-blue-900 hover:underline">
                                     <Link href={'https://openweathermap.org/'}>Open Weather Map</Link>
                                 </span>
