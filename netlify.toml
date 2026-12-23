@@ -1,0 +1,10 @@
+# Build settings, kept in the repo so they are reviewed and versioned. These match what was set in the Netlify UI.
+# API keys are NOT set here, add them under Site configuration > Environment variables (see .env.example).
+# The Node version comes from .nvmrc.
+
+[build]
+  command = "npm ci && npm run build"
+
+# Next.js runtime: builds the pages and API routes into Netlify functions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
