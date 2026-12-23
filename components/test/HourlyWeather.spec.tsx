@@ -6,7 +6,11 @@ import { GA_EVENT_INTERACTION_DISPLAY_HOURLY_WEATHER_MODAL_ID } from '../../util
 import { formatLocal, hourly } from './fixtures';
 import { Hour } from '../../interfaces';
 
-jest.mock('../../utility/BrishtyUtility');
+// Only the Google Analytics call is replaced, the time formatting is real.
+jest.mock('../../utility/BrishtyUtility', () => ({
+    ...jest.requireActual('../../utility/BrishtyUtility'),
+    fireGoogleAnalyticsEvent: jest.fn(),
+}));
 
 describe('HourlyWeather', () => {
     const fireGoogleAnalyticsEventMock = fireGoogleAnalyticsEvent as jest.Mock;
@@ -167,5 +171,17 @@ describe('HourlyWeather', () => {
             expect(screen.queryByText('Weather now')).not.toBeInTheDocument();
             expect(screen.getByText(/chance of rain/).closest('p')).toHaveTextContent('heavy rain');
         });
+    });
+
+    it('should label the hours in the time zone of the location', () => {
+        // 22:13 UTC, which is 07:13 in Tokyo and 17:13 in New York
+        const hours = [threeHours[0], { ...threeHours[1], dateTime: '1700000000' }];
+
+        const { unmount } = render(<HourlyWeather item={hours} timeZone="Asia/Tokyo" />);
+        expect(screen.getByText('07:00')).toBeInTheDocument();
+        unmount();
+
+        render(<HourlyWeather item={hours} timeZone="America/New_York" />);
+        expect(screen.getByText('17:00')).toBeInTheDocument();
     });
 });

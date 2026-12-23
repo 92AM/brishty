@@ -20,7 +20,7 @@ describe('GenericUtilityService', () => {
     });
 
     it('should get formatted date / time', () => {
-        const result = getFormattedDateTime('1678536000', 'HH:MM');
+        const result = getFormattedDateTime('1678536000', 'HH:MM', 'UTC');
         expect(result).toEqual('12:03');
     });
 
@@ -89,5 +89,36 @@ describe('GenericUtilityService', () => {
         const actualResult = windDegreeToText(windDegree);
 
         expect(actualResult).toEqual(expectedResult);
+    });
+
+    describe('getFormattedDateTime in the time zone of a location', () => {
+        const NOV_14_2023_22_13_20_UTC = '1700000000';
+
+        it.each([
+            { timeZone: 'UTC', expected: 'Tuesday 22:13' },
+            { timeZone: 'Europe/London', expected: 'Tuesday 22:13' },
+            { timeZone: 'America/New_York', expected: 'Tuesday 17:13' },
+            { timeZone: 'Asia/Kolkata', expected: 'Wednesday 03:43' },
+            { timeZone: 'Asia/Tokyo', expected: 'Wednesday 07:13' },
+            { timeZone: 'Pacific/Auckland', expected: 'Wednesday 11:13' },
+        ])('should show $expected in $timeZone', ({ timeZone, expected }) => {
+            expect(getFormattedDateTime(NOV_14_2023_22_13_20_UTC, 'dddd HH:mm', timeZone)).toEqual(expected);
+        });
+
+        it('should follow daylight saving changes for each time, not once for the whole page', () => {
+            // London switched from GMT to BST at 01:00 UTC on 31 March 2024
+            const justBefore = String(Date.UTC(2024, 2, 31, 0, 30) / 1000);
+            const justAfter = String(Date.UTC(2024, 2, 31, 1, 30) / 1000);
+
+            expect(getFormattedDateTime(justBefore, 'HH:mm', 'Europe/London')).toEqual('00:30');
+            expect(getFormattedDateTime(justAfter, 'HH:mm', 'Europe/London')).toEqual('02:30');
+        });
+
+        it('should fall back to the local time zone when none is given or it is not valid', () => {
+            const local = getFormattedDateTime(NOV_14_2023_22_13_20_UTC, 'HH:mm');
+
+            expect(getFormattedDateTime(NOV_14_2023_22_13_20_UTC, 'HH:mm', undefined)).toEqual(local);
+            expect(getFormattedDateTime(NOV_14_2023_22_13_20_UTC, 'HH:mm', 'Not/AZone')).toEqual(local);
+        });
     });
 });

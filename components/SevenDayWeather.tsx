@@ -4,9 +4,11 @@ import { getFormattedDateTime, windDegreeToText } from '../utility/BrishtyUtilit
 
 type DailyWeatherProps = {
     item: Daily[];
+    // Time zone of the weather location (e.g. 'Asia/Tokyo'), the viewer's own time zone is used when missing.
+    timeZone?: string;
 };
 
-const SevenDayWeather = ({ item: daily }: DailyWeatherProps) => {
+const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
     const dateTimeFormat = 'dddd';
 
     return (
@@ -27,7 +29,7 @@ const SevenDayWeather = ({ item: daily }: DailyWeatherProps) => {
                                         loading={'lazy'}
                                     />
                                     <h2 className="text-center text-xl text-gray-900 font-medium title-font mb-4">
-                                        {getFormattedDateTime(eachDay.dateTime, dateTimeFormat)}
+                                        {getFormattedDateTime(eachDay.dateTime, dateTimeFormat, timeZone)}
                                     </h2>
 
                                     <div className="grid gap-4 grid-cols-2">
@@ -87,13 +89,13 @@ const SevenDayWeather = ({ item: daily }: DailyWeatherProps) => {
                                             <div>
                                                 <p className="text-center leading-relaxed text-base pt-1">Sunrise</p>
                                                 <p className="text-center">
-                                                    <b>{getFormattedDateTime(eachDay.sunrise, 'HH:mm')}</b>
+                                                    <b>{getFormattedDateTime(eachDay.sunrise, 'HH:mm', timeZone)}</b>
                                                 </p>
                                             </div>
                                             <div>
                                                 <p className="text-center leading-relaxed text-base pt-1">Sunset</p>
                                                 <p className="text-center">
-                                                    <b>{getFormattedDateTime(eachDay.sunset, 'HH:mm')}</b>
+                                                    <b>{getFormattedDateTime(eachDay.sunset, 'HH:mm', timeZone)}</b>
                                                 </p>
                                             </div>
                                             <div>

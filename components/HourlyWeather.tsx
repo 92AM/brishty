@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { Hour } from '../interfaces';
-import moment from 'moment';
 import { CloseSvg } from './SvgFactory';
-import { fireGoogleAnalyticsEvent } from '../utility/BrishtyUtility';
+import { fireGoogleAnalyticsEvent, getFormattedDateTime } from '../utility/BrishtyUtility';
 import { GA_EVENT_INTERACTION_DISPLAY_HOURLY_WEATHER_MODAL_ID } from '../utility/constants';
 
 type HourlyWeatherProps = {
     item: Hour[];
+    // Time zone of the weather location (e.g. 'Asia/Tokyo'), the viewer's own time zone is used when missing.
+    timeZone?: string;
 };
 
-const HourlyWeather = ({ item: hourly }: HourlyWeatherProps) => {
+const HourlyWeather = ({ item: hourly, timeZone }: HourlyWeatherProps) => {
     const [showModal, setShowModal] = useState(false);
     const [hourToRenderOnModal, setHourToRenderOnModal] = useState<Hour | undefined>(undefined);
     const [displayableTime, setDisplayableTime] = useState<string | undefined>(undefined);
@@ -30,7 +31,7 @@ const HourlyWeather = ({ item: hourly }: HourlyWeatherProps) => {
         [];
 
     hourly.forEach((hour, index) => {
-        const time = index === 0 ? 'Now' : moment.unix(Number(hour.dateTime)).format('HH:') + '00';
+        const time = index === 0 ? 'Now' : getFormattedDateTime(String(hour.dateTime), 'HH', timeZone) + ':00';
 
         if (index <= 11) {
             slideComponents.push(
