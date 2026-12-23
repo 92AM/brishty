@@ -39,16 +39,11 @@ describe('Document', () => {
         expect(body.querySelector('#next-script')).not.toBeNull();
     });
 
-    it('should load the Google AdSense script asynchronously in the head', () => {
+    it('should not load the Google AdSense script', () => {
         const { head } = renderDocument();
 
-        const adSenseScript = head.querySelector('script[src^="https://pagead2.googlesyndication.com"]');
-
-        expect(adSenseScript?.getAttribute('src')).toEqual(
-            'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5329664133778287',
-        );
-        expect(adSenseScript?.hasAttribute('async')).toBe(true);
-        expect(adSenseScript?.getAttribute('crossorigin')).toEqual('anonymous');
+        expect(head.querySelector('script[src*="googlesyndication"]')).toBeNull();
+        expect(head.innerHTML).not.toContain('adsbygoogle');
     });
 
     it('should load Google Analytics with the tracking id asynchronously in the head', () => {

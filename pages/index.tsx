@@ -9,7 +9,6 @@ import { setPageModel } from '../services/PageModelService';
 import { getWorldNews } from '../services/WorldNewsService';
 import WorldNews from '../components/WorldNews';
 import { HOME_PAGE_STATIC_MAP_PROPS } from '../utility/StaticMapPropsFactory';
-import { GoogleAdComponent } from '../components/GoogleAdComponent';
 import {
     EUROPEAN_TOP_SEARCH_LOCATIONS,
     REST_OF_WORLD_TOP_SEARCH_LOCATIONS,
@@ -59,9 +58,7 @@ const IndexPage = ({
             <PageContentWrapper classNameCustomAttributes={'py-6'}>
                 <HomePageWeatherMap />
             </PageContentWrapper>
-            <div className={'pb-8'}>
-                <GoogleAdComponent />
-            </div>
+            <div className={'pb-8'}></div>
             <PageContentWrapper classNameCustomAttributes={'py-6'}>
                 {ukTopLocationsWeathers && (
                     <TopLocationsWeatherPreviewsCarousel items={ukTopLocationsWeathers} mainLocation={'UK'} />

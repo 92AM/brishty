@@ -23,10 +23,6 @@ export const cookieModalLoaderMock = {
     CookieModalLoader: () => <div data-testid="cookie-modal-loader" />,
 };
 
-export const googleAdComponentMock = {
-    GoogleAdComponent: () => <div data-testid="google-ad" />,
-};
-
 // The real map needs leaflet and a browser. A jest.fn lets a spec look at the props the page passes to the map.
 export const mapLoaderMock = {
     MapLoader: jest.fn(() => <div data-testid="map-loader" />),
