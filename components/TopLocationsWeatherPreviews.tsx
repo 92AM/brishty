@@ -22,14 +22,14 @@ const TopLocationsWeatherPreviews = ({ items: locationsWeathers }: TopLocationsW
                     <div className="w-full lg:max-w-full lg:flex shadow-lg" key={index}>
                         <img
                             className="hidden lg:block h-48 lg:h-auto lg:w-48 flex-none bg-cover rounded-t
-                    lg:rounded-t-none lg:rounded-l text-center overflow-hidden"
+                    lg:rounded-r-none lg:rounded-l text-center overflow-hidden"
                             src={locationWeather.imageLink}
                             title={location}
                             alt={location}
                         />
                         <div
                             className="container mw-auto rounded-t border-r border-b border-l border-t border-gray-300 bg-white rounded-b
-                    lg:rounded-tl-none lg:border-l-0 lg:border-t lg:border-gray-300 lg:rounded-b-none lg:rounded-r
+                    lg:rounded-tl-none lg:border-l-0 lg:border-t lg:border-gray-300 lg:rounded-b-none lg:rounded-tr
                     px-4 pt-4 pb-2 flex flex-col justify-between leading-normal"
                         >
                             <div className="text-gray-800 font-bold text-xl mb-2">{locationWeather.locationName}</div>

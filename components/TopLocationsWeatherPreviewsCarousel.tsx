@@ -21,7 +21,7 @@ const TopLocationsWeatherPreviewsCarousel = ({ items, mainLocation }: TopLocatio
             <div key={locationWeather.locationName + '_' + index} className="inline-block flex px-3 my-4 w-max h-48">
                 <img
                     className="hidden lg:block h-full lg:h-46 lg:w-46 flex-none bg-cover rounded-l
-                    lg:rounded-t-none lg:rounded-l-3xl text-center overflow-hidden
+                    lg:rounded-r-none lg:rounded-l-3xl text-center overflow-hidden
                     shadow-md"
                     src={locationWeather.imageLink}
                     title={location}
