@@ -1,5 +1,12 @@
-import * as BrowserService from '../BrowserService';
 import { getDocument, getWindow } from '../BrowserService';
+
+// The SWC compiler used by next/jest defines ES module exports as read-only properties, so unlike with Babel they
+// cannot be replaced with jest.spyOn on the module namespace. Replacing the exports with jest.mock does the same.
+jest.mock('../BrowserService', () => ({
+    ...jest.requireActual('../BrowserService'),
+    getWindow: jest.fn(),
+    getDocument: jest.fn(),
+}));
 
 describe('BrowserService', () => {
     const window = {
@@ -11,8 +18,8 @@ describe('BrowserService', () => {
     } as Document;
 
     beforeAll(() => {
-        jest.spyOn(BrowserService, 'getWindow').mockReturnValue(window);
-        jest.spyOn(BrowserService, 'getDocument').mockReturnValue(document);
+        jest.mocked(getWindow).mockReturnValue(window);
+        jest.mocked(getDocument).mockReturnValue(document);
     });
 
     it('test get window', () => {

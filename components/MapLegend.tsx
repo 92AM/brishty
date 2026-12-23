@@ -176,7 +176,7 @@ const PrecipitationIndex = () => {
 };
 
 const MapLegend = () => {
-    const slideComponents: JSX.Element[] = [];
+    const slideComponents: React.JSX.Element[] = [];
 
     slideComponents.push(<TemperatureIndex />);
     slideComponents.push(<CloudIndex />);

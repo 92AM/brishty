@@ -50,7 +50,7 @@ describe('Footer', () => {
     });
 
     it('should show the copyright for the current year', () => {
-        jest.useFakeTimers('modern');
+        jest.useFakeTimers();
         jest.setSystemTime(new Date('2031-06-15T12:00:00Z'));
 
         render(<Footer />);

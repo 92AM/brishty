@@ -27,8 +27,7 @@ const HourlyWeather = ({ item: hourly, timeZone }: HourlyWeatherProps) => {
         });
     };
 
-    const slideComponents: React.DetailedHTMLProps<React.ButtonHTMLAttributes<HTMLButtonElement>, HTMLButtonElement>[] =
-        [];
+    const slideComponents: React.JSX.Element[] = [];
 
     hourly.forEach((hour, index) => {
         const time = index === 0 ? 'Now' : getFormattedDateTime(String(hour.dateTime), 'HH', timeZone) + ':00';

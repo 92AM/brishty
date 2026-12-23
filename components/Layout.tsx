@@ -23,11 +23,11 @@ const Layout = ({ children, title, background, searchTerm }: LayoutProps) => {
                 <link rel="stylesheet" href="https://unpkg.com/react-bootstrap-typeahead/css/Typeahead.css" />
             </Head>
             <Seo searchTerm={searchTerm} />
-            <body className={background ? background : 'bg-gray-100'}>
+            <div className={`min-h-screen ${background ? background : 'bg-gray-100'}`}>
                 <Header />
                 {children}
                 <Footer />
-            </body>
+            </div>
         </Fragment>
     );
 };

@@ -1,5 +1,7 @@
 import React, { ReactNode } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+// Jest's jsdom environment makes `react-dom/server` load the browser build of React 19, which needs a MessageChannel
+// that jsdom does not have. The Node build renders the same markup.
+import { renderToStaticMarkup } from 'react-dom/server.node';
 import MyDocument from '../../pages/_document';
 
 // The real Html, Head, Main and NextScript need the build manifest and other data that only exists while Next.js is

@@ -24,7 +24,7 @@ describe('Map page', () => {
         const { container, getByTestId } = renderPage(<MapPage />);
 
         expect(document.title).toEqual('Brishty - search for weather');
-        expect(container.querySelector('body')).toHaveClass('bg-white');
+        expect(container.firstElementChild).toHaveClass('bg-white');
         expect(getByTestId('cookie-modal-loader')).toBeInTheDocument();
     });
 

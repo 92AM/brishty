@@ -1,7 +1,7 @@
 /* eslint-disable react/prop-types */ // TODO: upgrade to latest eslint tooling
 
 import React, { useState } from 'react';
-import { AsyncTypeahead, Highlighter, TypeaheadMenuProps, TypeaheadResult } from 'react-bootstrap-typeahead';
+import { AsyncTypeahead, Highlighter } from 'react-bootstrap-typeahead';
 import 'react-bootstrap-typeahead/css/Typeahead.css';
 import { searchWeatherByGeoLocation } from '../services/SearchService';
 import { fireGoogleAnalyticsEvent } from '../utility/BrishtyUtility';
@@ -105,14 +105,11 @@ const AsyncLocationSearchTypeahead = ({
             options={options}
             placeholder={PLACEHOLDER_TEXT}
             onMenuToggle={() => {}}
-            onChange={(selected: LocationSearch[]) => selected && selected.length === 1 && onSelected(selected[0])}
-            renderMenuItemChildren={(
-                option: TypeaheadResult<LocationSearch>,
-                props: TypeaheadMenuProps<LocationSearch>,
-            ) => (
+            onChange={(selected) => selected && selected.length === 1 && onSelected(selected[0] as LocationSearch)}
+            renderMenuItemChildren={(option, props) => (
                 <div className={menuItemClassName}>
                     <Highlighter search={props.text ? props.text : EMPTY_STRING}>
-                        {option[String(props.labelKey)]}
+                        {(option as LocationSearch)[String(props.labelKey)]}
                     </Highlighter>
                 </div>
             )}
