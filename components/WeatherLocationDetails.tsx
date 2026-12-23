@@ -36,13 +36,11 @@ const WeatherLocationDetails = ({ weatherDetails }: WeatherDetailsProps) => {
         >
             <PageContentWrapper>
                 <span className={'text-gray-900 hover:underline'}>
-                    <Link href={'/'}>
-                        <a className={'flex flex-row'}>
-                            <span className={'pt-4'}>
-                                <LeftArrowSvg className={'h-7 w-7'} viewBox={'0 0 24 24'} />
-                            </span>
-                            <span className={'pl-2 pt-4 text-xl'}>{`Back to home`}</span>
-                        </a>
+                    <Link href={'/'} className={'flex flex-row'}>
+                        <span className={'pt-4'}>
+                            <LeftArrowSvg className={'h-7 w-7'} viewBox={'0 0 24 24'} />
+                        </span>
+                        <span className={'pl-2 pt-4 text-xl'}>{`Back to home`}</span>
                     </Link>
                 </span>
                 {weatherDetails && <BasicCurrentAndHourlyWeather item={weatherDetails} />}
