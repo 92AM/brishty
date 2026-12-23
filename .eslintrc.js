@@ -1,4 +1,6 @@
 module.exports = {
+    // Do not merge in config files from parent folders (e.g. when this repo is checked out as a nested git worktree).
+    root: true,
     env: {
         browser: true,
         node: true,
