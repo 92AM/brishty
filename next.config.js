@@ -8,7 +8,6 @@ module.exports = {
     env: {
         // Used in the browser (map tiles, location autocomplete), so these are public by nature.
         // Restrict them to brishty.net with the provider where possible.
-        openWeatherMapApiKeyForMap: process.env.openWeatherMapApiKeyForMap,
         geoApiFyApiKey: process.env.geoApiFyApiKey,
         // Not secrets.
         useTypeaheadLocationSearch: 'true',

@@ -13,9 +13,9 @@ https://www.brishty.net
 Keys are read from environment variables, not committed. Copy `.env.example` to `.env.local` and fill it in. On Netlify set the same names under Site configuration > Environment variables (scope: all, so both the build and the running functions can read them). Open-Meteo needs no key.
 
 * Server-only (never sent to the browser): `openWeatherMapApiKey`, `geoDbCitiesApiKey`
-* Public (baked into the browser JavaScript, so restrict them to brishty.net with the provider): `openWeatherMapApiKeyForMap` (map tiles), `geoApiFyApiKey` (location autocomplete)
+* Public (baked into the browser JavaScript, so restrict it to brishty.net with the provider): `geoApiFyApiKey` (location autocomplete)
 
-`openWeatherMapApiKeyForMap` should be a separate OpenWeather key used only for the map tiles, so tile traffic doesn't use up the rate limit of the key used for weather lookups.
+The map's rain layer comes from NASA GIBS, which needs no key (see `utility/MapOverlays.ts`).
 
 ### Starting locally
 

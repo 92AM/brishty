@@ -68,10 +68,15 @@ export default function About() {
                                 </span>
                             </li>
                             <li>
-                                City lookups, the current weather on the home page and the weather map layers are
-                                provided by{' '}
+                                City lookups and the current weather on the home page are provided by{' '}
                                 <span className="text-blue-900 hover:underline">
                                     <Link href={'https://openweathermap.org/'}>Open Weather Map</Link>
+                                </span>
+                            </li>
+                            <li>
+                                The rain and snow on the weather map are satellite data from{' '}
+                                <span className="text-blue-900 hover:underline">
+                                    <Link href={'https://earthdata.nasa.gov/gibs'}>NASA GIBS</Link>
                                 </span>
                             </li>
                             <li>

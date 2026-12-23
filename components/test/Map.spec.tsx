@@ -4,7 +4,6 @@ import L from 'leaflet';
 import MapComponent from '../Map';
 import { getWindow } from '../../services/BrowserService';
 import { executeExpandedMapSearch, searchWeatherByGeoLocation } from '../../services/SearchService';
-import { openWeatherMapApiKeyForMap } from '../../services/ApplicationEnvironmentConfigService';
 import { getMainLocationPinSvgIcon, getNearbyLocationPinSvgIcon } from '../SvgFactory';
 import { mainLocationForMap, mapProps, nearbyLocationsForMap } from './fixtures';
 import { renderWithUnit } from './renderWithUnit';
@@ -110,23 +109,73 @@ describe('Map', () => {
             expect(tileUrls(container)).toEqual([expect.stringMatching(/\/12\/\d+\/\d+\.png$/)]);
         });
 
-        it('should credit Brishty, OpenStreetMap and OpenWeatherMap', () => {
+        it('should credit Brishty and OpenStreetMap', () => {
             const { container } = renderMap();
 
             const attribution = container.querySelector('.leaflet-control-attribution');
             expect(attribution).toHaveTextContent('Brishty');
             expect(attribution).toHaveTextContent('OpenStreetMap');
-            expect(attribution).toHaveTextContent('OpenWeatherMap');
         });
 
-        it('should show the map legend below the map', () => {
+        it('should credit NASA for the rain layer only while the rain layer is on the map', () => {
             const { container } = renderMap();
+            const attribution = () => container.querySelector('.leaflet-control-attribution');
+            expect(attribution()).not.toHaveTextContent('NASA');
 
-            const legendTitle = screen.getByText('Wind speed, m/s');
-            expect(legendTitle).toBeInTheDocument();
-            expect(
-                leafletContainer(container).compareDocumentPosition(legendTitle) & Node.DOCUMENT_POSITION_FOLLOWING,
-            ).toBeTruthy();
+            fireEvent.click(screen.getByLabelText('Precipitation'));
+
+            expect(attribution()).toHaveTextContent('NASA GIBS');
+        });
+
+        it('should show the map legend on the map, in the bottom left corner, when the rain layer is on', () => {
+            const { container } = renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
+
+            const legendTitle = screen.getByText('Precipitation, mm per hour');
+            expect(leafletContainer(container).contains(legendTitle)).toBe(true);
+            expect(legendTitle.closest('.leaflet-bottom.leaflet-left')).toBeInTheDocument();
+        });
+
+        it('should not show a legend for a layer that is not on the map', () => {
+            renderMap();
+
+            expect(screen.queryByText('Precipitation, mm per hour')).not.toBeInTheDocument();
+        });
+
+        it('should show the legend when the user turns the rain layer on, and hide it when they turn it off', () => {
+            renderMap();
+
+            fireEvent.click(screen.getByLabelText('Precipitation'));
+            expect(screen.getByText('Precipitation, mm per hour')).toBeInTheDocument();
+
+            fireEvent.click(screen.getByLabelText('Precipitation'));
+            expect(screen.queryByText('Precipitation, mm per hour')).not.toBeInTheDocument();
+        });
+
+        it('should sit above the attribution line of the map, however tall that line is', () => {
+            // jsdom has no layout, so say how tall the attribution is: 36px is two lines, as on a phone
+            const height = jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
+            const legendControl = () =>
+                screen.getByText('Precipitation, mm per hour').closest('.leaflet-control') as HTMLElement;
+            try {
+                height.mockReturnValue(36);
+                renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
+                expect(legendControl()).toHaveStyle({ marginBottom: '46px' });
+
+                // the attribution changes when a layer is added or removed, for instance, so the legend follows it
+                height.mockReturnValue(18);
+                fireEvent.click(screen.getByLabelText('Precipitation'));
+                fireEvent.click(screen.getByLabelText('Precipitation'));
+                expect(legendControl()).toHaveStyle({ marginBottom: '28px' });
+            } finally {
+                height.mockRestore();
+            }
+        });
+
+        it('should not put anything below the map any more, as the legend is on it', () => {
+            const { container } = renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
+
+            expect(container.children).toHaveLength(1);
+            expect(container.firstElementChild).toBe(leafletContainer(container));
         });
     });
 
@@ -144,69 +193,69 @@ describe('Map', () => {
             expect(tileUrls(container)).toEqual([]);
         });
 
-        it('should offer the temperature, clouds, precipitation, pressure and wind layers, in that order', () => {
+        it('should offer the precipitation layer', () => {
             const { container } = renderMap();
 
             const overlays = Array.from(container.querySelectorAll('.leaflet-control-layers-overlays label')).map(
                 (label) => label.textContent?.trim(),
             );
 
-            expect(overlays).toEqual(['Temperature', 'Clouds', 'Precipitation', 'Pressure', 'Wind']);
+            expect(overlays).toEqual(['Precipitation']);
         });
 
-        it('should not select the weather layers by default', () => {
+        it('should not select the precipitation layer, or load its tiles, by default', () => {
             const { container } = renderMap();
 
-            ['Temperature', 'Clouds', 'Precipitation', 'Pressure', 'Wind'].forEach((layer) =>
-                expect(screen.getByLabelText(layer)).not.toBeChecked(),
-            );
+            expect(screen.getByLabelText('Precipitation')).not.toBeChecked();
             expect(tileUrls(container)).toHaveLength(1);
         });
 
-        it.each([
-            ['temperatureChecked', 'Temperature'],
-            ['cloudsChecked', 'Clouds'],
-            ['precipitationChecked', 'Precipitation'],
-            ['pressureChecked', 'Pressure'],
-            ['windChecked', 'Wind'],
-        ])('should select the %s layer only when the map props say so', (mapPropName, layer) => {
-            renderMap({ mapProps: { ...mapProps, [mapPropName]: true } });
+        it('should select the precipitation layer when the map props say so', () => {
+            renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
 
-            expect(screen.getByLabelText(layer)).toBeChecked();
-            ['Temperature', 'Clouds', 'Precipitation', 'Pressure', 'Wind']
-                .filter((otherLayer) => otherLayer !== layer)
-                .forEach((otherLayer) => expect(screen.getByLabelText(otherLayer)).not.toBeChecked());
+            expect(screen.getByLabelText('Precipitation')).toBeChecked();
         });
 
-        it('should load the selected weather layers from OpenWeatherMap using the map key', () => {
-            const { container } = renderMap({
-                mapProps: {
-                    ...mapProps,
-                    temperatureChecked: true,
-                    cloudsChecked: true,
-                    precipitationChecked: true,
-                    pressureChecked: true,
-                    windChecked: true,
-                },
-            });
+        it('should load the rain from NASA GIBS, which needs no key, at the most detailed zoom it has', () => {
+            const { container } = renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
 
-            const weatherTiles = tileUrls(container).filter((url) => url.includes('openweathermap.org'));
+            // the map is at zoom 10, but the rain data has nothing more detailed than zoom 6, so zoom 6 tiles are used
+            const rainTiles = tileUrls(container).filter((url) => url.includes('gibs.earthdata.nasa.gov'));
 
-            expect(weatherTiles).toEqual(
-                ['temp_new', 'clouds_new', 'precipitation_new', 'pressure_new', 'wind_new'].map(
-                    (layer) =>
-                        `https://tile.openweathermap.org/map/${layer}/10/511/340.png?appid=${openWeatherMapApiKeyForMap}`,
-                ),
-            );
+            expect(rainTiles).toEqual([
+                'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate_30min/default/default/GoogleMapsCompatible_Level6/6/21/31.png',
+            ]);
         });
 
-        it('should load a weather layer when the user selects it', () => {
+        it('should no longer use OpenWeather for the map, so no key is needed in the browser', () => {
+            const { container } = renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
+
+            expect(tileUrls(container).some((url) => url.includes('openweathermap'))).toBe(false);
+            expect(tileUrls(container).some((url) => url.includes('appid='))).toBe(false);
+        });
+
+        it('should load the rain when the user selects the layer', () => {
             const { container } = renderMap();
-            expect(tileUrls(container).some((url) => url.includes('/clouds_new/'))).toBe(false);
+            expect(tileUrls(container).some((url) => url.includes('gibs.earthdata.nasa.gov'))).toBe(false);
 
-            fireEvent.click(screen.getByLabelText('Clouds'));
+            fireEvent.click(screen.getByLabelText('Precipitation'));
 
-            expect(tileUrls(container).some((url) => url.includes('/clouds_new/'))).toBe(true);
+            expect(tileUrls(container).some((url) => url.includes('gibs.earthdata.nasa.gov'))).toBe(true);
+        });
+
+        it('should keep the layers the user chose when the map renders again, e.g. when the window is resized', () => {
+            const { container, rerender } = renderMap();
+            fireEvent.click(screen.getByLabelText('Precipitation'));
+            const rainTilesBefore = tileUrls(container).filter((url) => url.includes('gibs.earthdata.nasa.gov'));
+            expect(rainTilesBefore).toHaveLength(1);
+
+            // the map page renders the map again with a new height every time the window changes size
+            rerender(<MapComponent mainLocationForMap={mainLocationForMap} mapProps={{ ...mapProps, height: 555 }} />);
+
+            expect(screen.getByLabelText('Precipitation')).toBeChecked();
+            expect(tileUrls(container).filter((url) => url.includes('gibs.earthdata.nasa.gov'))).toEqual(
+                rainTilesBefore,
+            );
         });
     });
 
@@ -417,12 +466,6 @@ describe('Map', () => {
             expect(screen.getByText(expected)).toBeInTheDocument();
         });
 
-        it('should show the temperature scale of the legend in Fahrenheit when the visitor chose it', () => {
-            renderMapWithUnit('F');
-
-            expect(screen.getByText('Temperature, °F')).toBeInTheDocument();
-        });
-
         it('should always send the temperature in Celsius when the expanded map is opened', () => {
             renderMapWithUnit('F', {
                 mapProps: { ...markerMapProps, displayDetailedWeatherExpandMapController: true },
@@ -440,14 +483,13 @@ describe('Map', () => {
                     <TemperatureUnitSwitch />
                     <MapComponent
                         mainLocationForMap={mainLocationForMap}
-                        mapProps={{ ...markerMapProps, temperatureChecked: true }}
+                        mapProps={{ ...markerMapProps, precipitationChecked: true }}
                         nearbyLocationsForMap={nearbyLocationsForMap}
                     />
                 </UnitsContextProvider>,
             );
             fireEvent.click(mainMarkerIcons(container)[0]);
             expect(screen.getByText('Temperature : 10°')).toBeInTheDocument();
-            expect(screen.getByText('Temperature, °C')).toBeInTheDocument();
             const tilesBefore = Array.from(container.querySelectorAll('img.leaflet-tile'));
             const mainMarkerBefore = mainMarkerIcons(container)[0];
             expect(tilesBefore.length).toBeGreaterThan(1);
@@ -455,7 +497,6 @@ describe('Map', () => {
             fireEvent.click(screen.getByRole('radio', { name: '°F' }));
 
             expect(screen.getByText('Temperature : 50°')).toBeInTheDocument();
-            expect(screen.getByText('Temperature, °F')).toBeInTheDocument();
             const tilesAfter = Array.from(container.querySelectorAll('img.leaflet-tile'));
             expect(tilesAfter).toHaveLength(tilesBefore.length);
             tilesBefore.forEach((tile, index) => expect(tilesAfter[index]).toBe(tile));

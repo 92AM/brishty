@@ -10,11 +10,7 @@ import {
 
 const defaultMapProps = {
     mapnikChecked: true,
-    temperatureChecked: false,
-    cloudsChecked: false,
     precipitationChecked: false,
-    pressureChecked: false,
-    windChecked: false,
 };
 
 const defaultWeatherDetailsPageMapProps = {
@@ -26,8 +22,10 @@ const defaultWeatherDetailsPageMapProps = {
     displayPositionResetController: true,
 };
 
+// The home page map opens on the rain, so there is something to see on it.
 const defaultHomePageMapProps = {
     ...defaultMapProps,
+    precipitationChecked: true,
     zoomLevel: HOMEPAGE_MAP_ZOOM_LEVEL,
     width: HOMEPAGE_MAP_WIDTH,
     height: HOMEPAGE_MAP_HEIGHT,

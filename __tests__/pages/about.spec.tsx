@@ -39,6 +39,7 @@ describe('About page', () => {
     it.each([
         ['Open-Meteo.com', 'https://open-meteo.com/'],
         ['Open Weather Map', 'https://openweathermap.org/'],
+        ['NASA GIBS', 'https://earthdata.nasa.gov/gibs'],
         ['GeoDB Cities', 'https://rapidapi.com/wirefreethought/api/geodb-cities'],
     ])('should credit %s with a link to their website', (name, href) => {
         const { getAllByRole } = renderPage(<About />);

@@ -128,6 +128,16 @@ describe('Index page', () => {
             });
         });
 
+        it('should space the map and the forecasts with the padding of the sections, not with an empty element', () => {
+            const { container } = renderPage(<IndexPage {...pageProps} />);
+
+            const emptySpacers = Array.from(container.querySelectorAll('div')).filter(
+                (element) => element.childNodes.length === 0 && /^p[tbxy]?-\d/.test(element.className),
+            );
+
+            expect(emptySpacers).toHaveLength(0);
+        });
+
         it('should show the top forecasts of each region with a link to the weather of each location', () => {
             const { getByText, getAllByText } = renderPage(<IndexPage {...pageProps} />);
 
