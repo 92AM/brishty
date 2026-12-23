@@ -119,7 +119,7 @@ export default function About() {
                         <div className="flex space-x-2">
                             <HomeSvg viewBox={'0 0 24 24'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                             <div className="flex-1">
-                                <p className="pt-1 text-lg text-gray-700 text-base">Home page</p>
+                                <p className="pt-1 text-lg text-gray-700">Home page</p>
                             </div>
                             <div className="flex-2 float-right">
                                 <RightChevronSvg className={'pl-18 pt-1 flex-1 h-7 w-7'} viewBox={'0 0 24 24'} />
@@ -134,7 +134,7 @@ export default function About() {
                         <div className="flex space-x-2">
                             <GbSvg viewBox={'0 0 512 512'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                             <div className="flex-1">
-                                <p className="pt-1 text-lg text-gray-700 text-base">UK cities weather</p>
+                                <p className="pt-1 text-lg text-gray-700">UK cities weather</p>
                             </div>
                             <div className="flex-2 float-right">
                                 <RightChevronSvg className={'pl-18 pt-1 flex-1 h-7 w-7'} viewBox={'0 0 24 24'} />
@@ -149,7 +149,7 @@ export default function About() {
                         <div className="flex space-x-2">
                             <WorldSvg viewBox={'0 0 24 24'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                             <div className="flex-1">
-                                <p className="pt-1 text-lg text-gray-700 text-base">World cities weather</p>
+                                <p className="pt-1 text-lg text-gray-700">World cities weather</p>
                             </div>
                             <div className="flex-2 float-right">
                                 <RightChevronSvg className={'pl-18 pt-1 flex-1 h-7 w-7'} viewBox={'0 0 24 24'} />
