@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "author": "Arka Mitra",
   "scripts": {
-    "dev": "cross-env NODE_OPTIONS=--openssl-legacy-provider next",
-    "build": "npm run lint && npm run type-check && npm run test && cross-env NODE_OPTIONS=--openssl-legacy-provider next build",
+    "dev": "next dev",
+    "build": "npm run lint && npm run type-check && npm run test && next build",
     "start": "next start",
     "start-prod": "NODE_ENV=production next start",
     "prod": "npm run build && npm run start-prod",
@@ -42,7 +42,6 @@
     "@typescript-eslint/eslint-plugin": "^4.29.0",
     "@typescript-eslint/parser": "^4.29.0",
     "autoprefixer": "^10.2.5",
-    "cross-env": "^7.0.3",
     "eslint": "^7.32.0",
     "eslint-config-next": "^11.0.1",
     "eslint-config-prettier": "^8.3.0",
