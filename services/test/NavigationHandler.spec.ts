@@ -1,5 +1,6 @@
 import {
     onClickAboutUs,
+    onContactFormSent,
     onClickReturnToHome,
     onClickTopUkWeathers,
     onClickTopWorldWeathers,
@@ -43,5 +44,11 @@ describe('NavigationHandler', () => {
         onClickTopWorldWeathers();
 
         expect(window.location.assign).toHaveBeenCalledWith('/weather/worldweather');
+    });
+
+    it('should navigate to the thank you page once the contact form has been sent', () => {
+        onContactFormSent();
+
+        expect(window.location.assign).toHaveBeenCalledWith('/thanks');
     });
 });

@@ -1,12 +1,44 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Layout from '../components/Layout';
 import PageContentWrapper from '../components/PageContentWrapper';
 import Link from 'next/link';
 import { GbSvg, HomeSvg, RightChevronSvg, WorldSvg } from '../components/SvgFactory';
-import { onClickReturnToHome, onClickTopUkWeathers, onClickTopWorldWeathers } from '../services/NavigationHandler';
+import {
+    onClickReturnToHome,
+    onClickTopUkWeathers,
+    onClickTopWorldWeathers,
+    onContactFormSent,
+} from '../services/NavigationHandler';
 import { CookieModalLoader } from '../components/CookieModalLoader';
 
+// Netlify detects the contact form from this static file at deploy time, pages rendered by Next.js can't be scanned.
+// Keep the form and field names the same as in public/__forms.html. https://opennext.js.org/netlify/forms
+const CONTACT_FORM_NAME = 'brishtyContactForm';
+const CONTACT_FORM_FILE = '/__forms.html';
+
 export default function About() {
+    const [sendState, setSendState] = useState<'idle' | 'sending' | 'failed'>('idle');
+
+    const onSubmitContactForm = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        setSendState('sending');
+
+        try {
+            const response = await fetch(CONTACT_FORM_FILE, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString(),
+            });
+            if (!response.ok) {
+                throw new Error(`Contact form was not accepted, status ${response.status}`);
+            }
+            onContactFormSent();
+        } catch (err) {
+            setSendState('failed');
+        }
+    };
+
     return (
         <Layout title="Brishty - search for weather">
             <PageContentWrapper classNameCustomAttributes={'px-4 pt-20 pb-5 min-h-screen'}>
@@ -68,14 +100,14 @@ export default function About() {
                         Please feel free to send us questions and feedbacks by completing the below form.
                     </p>
                     <form
-                        name="brishtyContactForm"
+                        name={CONTACT_FORM_NAME}
                         method="POST"
-                        action="/thanks"
-                        data-netlify="true"
+                        action={CONTACT_FORM_FILE}
+                        onSubmit={onSubmitContactForm}
                         id="brishty-contact-form"
                         className="form border-solid rounded-lg border-2 bg-white p-6 mt-2 mr-2 ml-2 mb-8"
                     >
-                        <input type="hidden" name="form-name" value="brishtyContactForm" />
+                        <input type="hidden" name="form-name" value={CONTACT_FORM_NAME} />
                         <input
                             type="text"
                             name="name"
@@ -98,12 +130,19 @@ export default function About() {
                             className="border p-2 mt-3 w-full form-textarea"
                         />
 
+                        {sendState === 'failed' && (
+                            <p role="alert" className="mt-3 text-red-700">
+                                Sorry, your message could not be sent. Please try again.
+                            </p>
+                        )}
+
                         <button
                             type="submit"
                             value="Submit"
-                            className="w-full h-16 mt-6 mb-3 bg-gray-800 hover:bg-gray-600 text-white font-semibold p-3"
+                            disabled={sendState === 'sending'}
+                            className="w-full h-16 mt-6 mb-3 bg-gray-800 hover:bg-gray-600 text-white font-semibold p-3 disabled:opacity-60"
                         >
-                            Send Message
+                            {sendState === 'sending' ? 'Sending...' : 'Send Message'}
                         </button>
                     </form>
 
