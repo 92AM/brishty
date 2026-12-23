@@ -62,23 +62,29 @@ describe('GenericUtilityService', () => {
         expect(actualResult).toEqual(expectedResult);
     });
 
+    // Standard 16-point compass: each point covers 22.5 degrees centred on its heading (north is 348.75 to 11.25).
     it.each([
-        { windDegree: 22, expectedResult: 'n' },
-        { windDegree: 42, expectedResult: 'nne' },
-        { windDegree: 65, expectedResult: 'ne' },
-        { windDegree: 85, expectedResult: 'ene' },
-        { windDegree: 110, expectedResult: 'e' },
-        { windDegree: 130, expectedResult: 'ese' },
-        { windDegree: 155, expectedResult: 'se' },
-        { windDegree: 175, expectedResult: 'sse' },
-        { windDegree: 200, expectedResult: 's' },
-        { windDegree: 220, expectedResult: 'ssw' },
-        { windDegree: 245, expectedResult: 'sw' },
-        { windDegree: 265, expectedResult: 'wsw' },
-        { windDegree: 292, expectedResult: 'w' },
-        { windDegree: 310, expectedResult: 'wnw' },
-        { windDegree: 330, expectedResult: 'nnw' },
-        { windDegree: 338, expectedResult: 'nw' },
+        { windDegree: 0, expectedResult: 'n' },
+        { windDegree: 11, expectedResult: 'n' },
+        { windDegree: 23, expectedResult: 'nne' },
+        { windDegree: 45, expectedResult: 'ne' },
+        { windDegree: 68, expectedResult: 'ene' },
+        { windDegree: 90, expectedResult: 'e' },
+        { windDegree: 113, expectedResult: 'ese' },
+        { windDegree: 135, expectedResult: 'se' },
+        { windDegree: 158, expectedResult: 'sse' },
+        { windDegree: 180, expectedResult: 's' },
+        { windDegree: 203, expectedResult: 'ssw' },
+        { windDegree: 225, expectedResult: 'sw' },
+        { windDegree: 248, expectedResult: 'wsw' },
+        { windDegree: 270, expectedResult: 'w' },
+        { windDegree: 293, expectedResult: 'wnw' },
+        { windDegree: 315, expectedResult: 'nw' },
+        { windDegree: 338, expectedResult: 'nnw' },
+        { windDegree: 349, expectedResult: 'n' },
+        { windDegree: 359, expectedResult: 'n' },
+        { windDegree: 360, expectedResult: 'n' },
+        { windDegree: -45, expectedResult: 'nw' },
     ])('should convert wind degree to text', ({ windDegree, expectedResult }) => {
         const actualResult = windDegreeToText(windDegree);
 

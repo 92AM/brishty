@@ -67,7 +67,7 @@ export default function Icons() {
 
                         <div className="lg:grid lg:grid-cols-2 lg:gap-9">
                             <Icon description={'Rain (day icon)'} value={getIconSourceLink('10d')} />
-                            <Icon description={'Rain rain (night icon)'} value={getIconSourceLink('10n')} />
+                            <Icon description={'Rain (night icon)'} value={getIconSourceLink('10n')} />
                         </div>
 
                         <div className="lg:grid lg:grid-cols-2 lg:gap-9">
@@ -77,7 +77,7 @@ export default function Icons() {
 
                         <div className="lg:grid lg:grid-cols-2 lg:gap-9">
                             <Icon description={'Snow (day icon)'} value={getIconSourceLink('13d')} />
-                            <Icon description={'Snow (night icon)'} value={getIconSourceLink('13d')} />
+                            <Icon description={'Snow (night icon)'} value={getIconSourceLink('13n')} />
                         </div>
 
                         <div className="lg:grid lg:grid-cols-2 lg:gap-9">

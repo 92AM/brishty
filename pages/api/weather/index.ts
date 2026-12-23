@@ -20,13 +20,10 @@ export const handler: (_req: NextApiRequest, res: NextApiResponse) => Promise<vo
         if ((!latitude && longitude) || (!longitude && latitude)) {
             throw new Error('Must supply both latitude and longitude.');
         }
-        let result = undefined;
-        if (location && !latitude && !longitude && !countryCode) {
-            result = await getWeatherDetailsByLocationName(location);
-        }
-        if (location && latitude && longitude) {
-            result = await getWeatherDetailsByGeoLocation(location, latitude, longitude, countryCode);
-        }
+        const result =
+            latitude && longitude
+                ? await getWeatherDetailsByGeoLocation(location, latitude, longitude, countryCode)
+                : await getWeatherDetailsByLocationName(location);
         res.status(200).json(result);
     } catch (err) {
         let errorMessage = 'Failed to load, error occurred!';

@@ -56,7 +56,7 @@ const moreTopEuropeanCities: string[] = [
     'Berlin, DE',
     'Vienna, AT',
     'Lisbon, PT',
-    'Budapest, Romania',
+    'Budapest, HU',
     'Athens, GR',
     'Venice, IT',
     'Copenhagen, DK',

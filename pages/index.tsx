@@ -27,7 +27,7 @@ type IndexPageProps = {
 
 const HomePageWeatherMap = () => {
     const mainLocationForMap: MainLocationForMap = {
-        coordinate: { latitude: '51.5074', longitude: '0.1278' } as Coordinate,
+        coordinate: { latitude: '51.5074', longitude: '-0.1278' } as Coordinate,
         locationName: '',
         temperature: '',
     };

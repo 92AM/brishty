@@ -103,13 +103,14 @@ describe('Weather API route', () => {
             expect(getWeatherDetailsByGeoLocationMock).not.toHaveBeenCalled();
         });
 
-        // BUG: a location with only a country code matches neither lookup, so the route answers 200 with no body.
-        // It should answer with an error (or look the location up by name). Un-skip once it does.
-        // eslint-disable-next-line jest/no-disabled-tests -- known bug, see the comment above
-        it.skip('should not answer 200 with nothing when only a country code is given with the location', async () => {
+        it('should look the location up by name when only a country code is given with it', async () => {
+            getWeatherDetailsByLocationNameMock.mockResolvedValue({ locationName: 'London' });
+
             const res = await callHandler({ location: 'London', countrycode: 'GB' });
 
-            expect(res.json).not.toHaveBeenCalledWith(undefined);
+            expect(getWeatherDetailsByLocationNameMock).toHaveBeenCalledWith('London');
+            expect(res.status).toHaveBeenCalledWith(200);
+            expect(res.json).toHaveBeenCalledWith({ locationName: 'London' });
         });
     });
 

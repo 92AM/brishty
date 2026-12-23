@@ -120,7 +120,7 @@ describe('Index page', () => {
             expect(getLastProps(mapLoaderMock)).toEqual({
                 mapProps: HOME_PAGE_STATIC_MAP_PROPS,
                 mainLocationForMap: {
-                    coordinate: { latitude: '51.5074', longitude: '0.1278' },
+                    coordinate: { latitude: '51.5074', longitude: '-0.1278' },
                     locationName: '',
                     temperature: '',
                 },
