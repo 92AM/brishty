@@ -2,6 +2,8 @@ import React from 'react';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import Header from '../Header';
 import { UnitsContextProvider } from '../../contexts/UnitsContext';
+import { ThemeContextProvider } from '../../contexts/ThemeContext';
+import { mockSystemTheme, removeMatchMedia } from '../../utility/test/systemTheme';
 import { fireGoogleAnalyticsEvent } from '../../utility/BrishtyUtility';
 import {
     GA_EVENT_INTERACTION_EXPAND_NAV_BAR_SEARCH_BOX_ID,
@@ -110,6 +112,38 @@ describe('Header', () => {
 
             expect(screen.getByRole('radio', { name: '°F' })).toHaveAttribute('aria-checked', 'true');
             expect(screen.getByRole('radio', { name: '°C' })).toHaveAttribute('aria-checked', 'false');
+        });
+    });
+
+    describe('dark mode switch', () => {
+        afterEach(() => {
+            removeMatchMedia();
+            document.documentElement.removeAttribute('data-theme');
+            window.localStorage.clear();
+        });
+
+        it('should be in the nav links, which the burger menu opens on small screens, after the unit switch', () => {
+            const { container } = render(<Header />);
+
+            const unitSwitch = within(navContent(container)).getByRole('radiogroup', { name: 'Temperature unit' });
+            const themeSwitch = within(navContent(container)).getByRole('switch', { name: 'Dark mode' });
+
+            expect(unitSwitch.compareDocumentPosition(themeSwitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+
+        it('should switch the site between light and dark from the header', () => {
+            mockSystemTheme(false);
+            render(
+                <ThemeContextProvider>
+                    <Header />
+                </ThemeContextProvider>,
+            );
+            expect(screen.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'false');
+
+            fireEvent.click(screen.getByRole('switch', { name: 'Dark mode' }));
+
+            expect(screen.getByRole('switch', { name: 'Dark mode' })).toHaveAttribute('aria-checked', 'true');
+            expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
         });
     });
 

@@ -10,11 +10,13 @@ type Props = {
 };
 
 const Icon = ({ description, value }: Props) => {
+    // theme-exempt: each icon is shown on a light tile (a grey one for the night icons) in both themes, to see how it looks
     const cx = description.indexOf('night') >= 0 ? 'bg-gray-300' : 'bg-white';
     return (
         <div className="py-6">
             <div className={'flex shadow-lg border border-gray-600 rounded-3xl justify-center ' + cx}>
                 <img className="h-24 w-24 pt-2" src={value} alt={value} />
+                {/* theme-exempt: the text of the light tile */}
                 <span className="pt-10 py-2 text-gray-800 text-lg">{description}</span>
             </div>
         </div>
@@ -25,7 +27,7 @@ const getIconSourceLink = (value: string): string => 'https://openweathermap.org
 
 export default function Icons() {
     return (
-        <Layout title="Brishty - search for weather" background={'bg-white'}>
+        <Layout title="Brishty - search for weather" background={'bg-surface'}>
             <PageContentWrapper classNameCustomAttributes={'px-4 pt-20 min-h-screen'} addDefaultAttributes={false}>
                 <div className="grid grid-cols-1 gap-4 container mx-auto">
                     <span className="pt-12 text-4xl">Icons</span>
@@ -33,12 +35,12 @@ export default function Icons() {
                         Below are the list of weather icons used in Brishty, these icons are all sourced by Open Weather
                         Map. For more information please visit the below link.
                     </span>
-                    <span className="text-blue-900 hover:underline text-xl">
+                    <span className="text-link hover:underline text-xl">
                         <Link href={'https://openweathermap.org/weather-conditions'}>{'Open Weather Map >'}</Link>
                     </span>
                 </div>
 
-                <div className="py-6 bg-white text-white text-2l text-center">
+                <div className="py-6 bg-surface text-white text-2l text-center">
                     <div className="max-w-xl mx-auto px-4 sm:px-6 lg:max-w-screen-xl lg:px-8">
                         <div className="lg:grid lg:grid-cols-2 lg:gap-9">
                             <Icon description={'Clear sky (day icon)'} value={getIconSourceLink('01d')} />

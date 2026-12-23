@@ -119,7 +119,7 @@ const Weather = ({ expandedWeatherMapProperties }: Props) => {
             searchTerm={expandedWeatherMapProperties.mainLocationForMap.locationName}
         >
             <PageContentWrapper>
-                <span className={'text-gray-900 hover:underline'}>
+                <span className={'text-ink-strong hover:underline'}>
                     <a className={'flex flex-row'} href={backLink}>
                         <span className={'pt-4'}>
                             <LeftArrowSvg className={'h-7 w-7'} viewBox={'0 0 24 24'} />

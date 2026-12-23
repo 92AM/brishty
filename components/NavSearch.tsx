@@ -9,8 +9,8 @@ export interface NavSearchProps {
     setDisplayNavSearch: any;
 }
 
-const inputItemClassName = 'h-12 w-full p-6 text-xl text-gray-700 leading-tight focus:outline-none';
-const menuItemClassName = 'p-4 bg-white text-xl truncate';
+const inputItemClassName = 'h-12 w-full p-6 text-xl text-muted leading-tight focus:outline-none';
+const menuItemClassName = 'p-4 bg-surface text-xl truncate';
 const typeAheadClassName = 'bg-gray-900';
 
 const NavSearch = ({ searchContentNode, displayNavSearch, setDisplayNavSearch }: NavSearchProps) => {
@@ -43,11 +43,11 @@ const NavSearch = ({ searchContentNode, displayNavSearch, setDisplayNavSearch }:
         return (
             <form
                 onSubmit={onSearchFormSubmit}
-                className="relative w-full bg-white shadow-xl"
+                className="relative w-full bg-surface shadow-xl"
                 id="search-content"
                 ref={searchContentNode}
             >
-                <div className="container mx-auto py-3 text-black">
+                <div className="container mx-auto py-3 text-heading">
                     {!useTypeaheadLocationSearch() && (
                         <input
                             className={cxSearchInput}

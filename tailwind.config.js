@@ -1,5 +1,9 @@
+const { DARK_VARIANT_SELECTORS, themeStyles, tailwindColours } = require('./theme/tokens');
+
 module.exports = {
   content: ['./pages/**/*.{js,ts,jsx,tsx}', './components/**/*.{js,ts,jsx,tsx}'],
+  // Dark mode follows the device unless the visitor chose a theme, see theme/tokens.js
+  darkMode: ['variant', DARK_VARIANT_SELECTORS],
   // Tailwind 2 only applied filter utilities when an element also had the `filter` class, so the `drop-shadow-lg`
   // classes on the cards of the 404, 500, about, privacy policy and thanks pages never showed anything. Tailwind 3
   // applies them. Turned off to keep the pages looking as they do today, remove this to get the shadows the classes ask for.
@@ -8,6 +12,8 @@ module.exports = {
   },
   theme: {
     extend: {
+      // named colours that follow the theme: bg-surface, text-ink, border-line ...
+      colors: tailwindColours(),
       backgroundImage: theme => ({
         'landscape': "url('/images/landscape.jpg')",
       }),
@@ -24,5 +30,10 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // the colour variables that change with the theme
+    function ({ addBase }) {
+      addBase(themeStyles())
+    },
+  ],
 }

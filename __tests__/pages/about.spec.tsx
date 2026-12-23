@@ -49,6 +49,18 @@ describe('About page', () => {
     });
 
     describe('contact form', () => {
+        it('should keep the fields and the send button visible on the form in the dark theme', () => {
+            const { getByPlaceholderText, getByRole } = renderPage(<About />);
+
+            ['Your Name', 'Your Email', 'Write your message here'].forEach((placeholder) => {
+                expect(getByPlaceholderText(placeholder)).toHaveClass('dark:bg-sunken', 'dark:border-line');
+            });
+            expect(getByRole('button', { name: 'Send Message' })).toHaveClass(
+                'dark:bg-gray-600',
+                'dark:hover:bg-gray-500',
+            );
+        });
+
         // Pages rendered by Next.js can't be scanned by Netlify for forms, so the form is declared in a static file
         // (https://opennext.js.org/netlify/forms). Netlify only accepts the form and field names it found in there.
         describe('Netlify form detection (public/__forms.html)', () => {

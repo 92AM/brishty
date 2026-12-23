@@ -44,3 +44,64 @@
         animation-duration: 2.4s;
     }
 }
+
+/*
+  Dark mode for the parts of the map that Leaflet draws itself: the zoom buttons, the layers menu, the pop-ups and the
+  credit line. Leaflet's own style sheet makes them white. These rules are written with `dark:`, so they only apply in
+  dark mode (the device is dark and the visitor did not choose light, or the visitor chose dark; see theme/tokens.js)
+  and the light theme stays exactly as Leaflet draws it. __tests__/dark-map-styles.spec.ts checks that.
+  The colour names (surface, ink, ...) are the ones of the rest of the site.
+*/
+.leaflet-container {
+    @apply dark:bg-page;
+}
+
+.leaflet-bar a {
+    @apply dark:bg-surface dark:text-ink dark:border-line;
+}
+
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+    @apply dark:bg-sunken;
+}
+
+.leaflet-bar a.leaflet-disabled {
+    @apply dark:bg-sunken dark:text-faint;
+}
+
+.leaflet-control-layers {
+    @apply dark:bg-surface dark:text-ink;
+}
+
+/* the icon is a dark picture on a see-through background, so turning its colours round makes it white */
+.leaflet-control-layers-toggle {
+    @apply dark:invert;
+}
+
+.leaflet-control-layers-separator {
+    @apply dark:border-line;
+}
+
+.leaflet-popup-content-wrapper {
+    @apply dark:bg-surface dark:text-ink;
+}
+
+.leaflet-popup-tip {
+    @apply dark:bg-surface;
+}
+
+.leaflet-container a.leaflet-popup-close-button {
+    @apply dark:text-faint;
+}
+
+.leaflet-container a.leaflet-popup-close-button:hover {
+    @apply dark:text-ink;
+}
+
+.leaflet-container .leaflet-control-attribution {
+    @apply dark:bg-surface/80 dark:text-muted;
+}
+
+.leaflet-container .leaflet-control-attribution a {
+    @apply dark:text-link;
+}

@@ -9,11 +9,11 @@ jest.mock('react-bootstrap-typeahead/css/Typeahead.css', () => ({}));
 const iconUrl = (code: string): string => `https://openweathermap.org/img/wn/${code}@2x.png`;
 
 describe('Icons page', () => {
-    it('should render inside the site layout with a white background and the cookie modal', () => {
+    it('should render inside the site layout with a surface background (white in the light theme) and the cookie modal', () => {
         const { container, getByTestId } = renderPage(<Icons />);
 
         expect(document.title).toEqual('Brishty - search for weather');
-        expect(container.firstElementChild).toHaveClass('bg-white');
+        expect(container.firstElementChild).toHaveClass('bg-surface');
         expect(getByTestId('cookie-modal-loader')).toBeInTheDocument();
     });
 
@@ -64,6 +64,7 @@ describe('Icons page', () => {
         const { getByText } = renderPage(<Icons />);
 
         expect(getByText('Clear sky (night icon)').parentElement).toHaveClass('bg-gray-300');
+        // the tiles are light in both themes, on purpose: the icons are drawn for a light background
         expect(getByText('Clear sky (day icon)').parentElement).toHaveClass('bg-white');
     });
 

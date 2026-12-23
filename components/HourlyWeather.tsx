@@ -44,13 +44,13 @@ const HourlyWeather = ({ item: hourly, timeZone }: HourlyWeatherProps) => {
                 >
                     <div
                         className="w-32 h-44 md:w-44 md:h-64 max-w-xs
-                    overflow-hidden rounded-3xl shadow-md bg-white
+                    overflow-hidden rounded-3xl shadow-md bg-surface
                     hover:shadow-xl transition-shadow
                     duration-300 ease-in-out"
                     >
                         <h1 className="text-xl md:text-2xl pt-5 md:pt-10 text-center">{time}</h1>
                         <img
-                            className="object-contain object-center w-full h-20 md:h-28"
+                            className="object-contain object-center w-full h-20 md:h-28 dark:brightness-150"
                             src={` https://openweathermap.org/img/wn/${hour.weather.icon}@4x.png`}
                             alt={hour.weather.description}
                             loading={'lazy'}
@@ -69,8 +69,8 @@ const HourlyWeather = ({ item: hourly, timeZone }: HourlyWeatherProps) => {
             <>
                 <div className="justify-center items-center flex overflow-x-hidden overflow-y-auto fixed inset-0 z-50 outline-none focus:outline-none">
                     <div className="relative w-auto my-6 mx-auto max-w-3xl">
-                        <div className="border-0 rounded-lg shadow-lg relative flex flex-col w-full bg-gray-100">
-                            <div className="flex items-start justify-between p-7 border-b border-solid border-gray-300 rounded-t">
+                        <div className="border-0 rounded-lg shadow-lg relative flex flex-col w-full bg-page dark:bg-surface">
+                            <div className="flex items-start justify-between p-7 border-b border-solid border-line rounded-t">
                                 <span className="text-xl font-semibold pr-4">
                                     {displayableTime === 'Now'
                                         ? 'Weather ' + displayableTime.toLowerCase()
@@ -79,12 +79,12 @@ const HourlyWeather = ({ item: hourly, timeZone }: HourlyWeatherProps) => {
                                 <button onClick={() => setShowModal(false)}>
                                     <CloseSvg
                                         viewBox={'0 0 24 24'}
-                                        className={'fill-current pointer-events-none text-gray-900 w-5 h-5 inline'}
+                                        className={'fill-current pointer-events-none text-ink-strong w-5 h-5 inline'}
                                     />
                                 </button>
                             </div>
                             <div className="relative p-6 flex-auto">
-                                <p className="my-4 text-gray-900 text-lg leading-relaxed">
+                                <p className="my-4 text-ink-strong text-lg leading-relaxed">
                                     Expect{' '}
                                     <span className="font-semibold">{hourToRenderOnModal?.weather.description}</span>{' '}
                                     {displayableTime === 'Now'

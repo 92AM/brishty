@@ -39,6 +39,21 @@ describe('SearchForm', () => {
             expect(screen.getByRole('button', { name: 'Search' })).toBeInTheDocument();
         });
 
+        it('should keep the search box visible on the dark panels it sits on, in the dark theme', () => {
+            render(<SearchForm />);
+
+            const searchBox = screen.getByPlaceholderText('City name');
+
+            // the box is the same dark colour as the panel (the page, or the search bar) around it, so it is lifted
+            expect(searchBox.parentElement).toHaveClass('bg-surface', 'dark:bg-sunken');
+            expect(searchBox).toHaveClass('dark:bg-transparent');
+            // the hover colour is teal, a light colour, so the text on it stays dark
+            expect(screen.getByRole('button', { name: 'Search' })).toHaveClass(
+                'hover:bg-teal-400',
+                'hover:text-on-accent',
+            );
+        });
+
         it('should not show the location typeahead', () => {
             render(<SearchForm />);
 
@@ -116,6 +131,8 @@ describe('SearchForm', () => {
             const typeahead = screen.getByTestId('location-typeahead');
             expect(typeahead).toHaveAttribute('data-type-ahead-class-name', 'z-20 bg-gray-900');
             expect(typeahead.getAttribute('data-input-class-name')).toContain('h-14');
+            // lifted from the dark panel around it in the dark theme
+            expect(typeahead.getAttribute('data-input-class-name')).toContain('dark:bg-sunken');
             expect(typeahead.getAttribute('data-menu-item-class-name')).toContain('truncate');
         });
     });

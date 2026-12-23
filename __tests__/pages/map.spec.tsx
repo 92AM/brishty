@@ -20,11 +20,11 @@ describe('Map page', () => {
         setWindowHeight(800);
     });
 
-    it('should render inside the site layout with a white background and the cookie modal', () => {
+    it('should render inside the site layout with a surface background (white in the light theme) and the cookie modal', () => {
         const { container, getByTestId } = renderPage(<MapPage />);
 
         expect(document.title).toEqual('Brishty - search for weather');
-        expect(container.firstElementChild).toHaveClass('bg-white');
+        expect(container.firstElementChild).toHaveClass('bg-surface');
         expect(getByTestId('cookie-modal-loader')).toBeInTheDocument();
     });
 

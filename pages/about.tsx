@@ -63,25 +63,25 @@ export default function About() {
                         <ul className="list-disc pl-8">
                             <li>
                                 Weather forecasts are provided by{' '}
-                                <span className="text-blue-900 hover:underline">
+                                <span className="text-link hover:underline">
                                     <Link href={'https://open-meteo.com/'}>Open-Meteo.com</Link>
                                 </span>
                             </li>
                             <li>
                                 City lookups and the current weather on the home page are provided by{' '}
-                                <span className="text-blue-900 hover:underline">
+                                <span className="text-link hover:underline">
                                     <Link href={'https://openweathermap.org/'}>Open Weather Map</Link>
                                 </span>
                             </li>
                             <li>
                                 The rain and snow on the weather map are satellite data from{' '}
-                                <span className="text-blue-900 hover:underline">
+                                <span className="text-link hover:underline">
                                     <Link href={'https://earthdata.nasa.gov/gibs'}>NASA GIBS</Link>
                                 </span>
                             </li>
                             <li>
                                 Nearby locations are provided by{' '}
-                                <span className="text-blue-900 hover:underline">
+                                <span className="text-link hover:underline">
                                     <Link href={'https://rapidapi.com/wirefreethought/api/geodb-cities'}>
                                         GeoDB Cities
                                     </Link>
@@ -90,9 +90,9 @@ export default function About() {
                         </ul>
                     </div>
 
-                    <hr className="border-solid border-1 border-gray-400" />
+                    <hr className="border-solid border-1 border-line-strong" />
 
-                    <h3 className="mt-6 text-2xl text-gray-900" id={'brishty-contact-form'}>
+                    <h3 className="mt-6 text-2xl text-ink-strong" id={'brishty-contact-form'}>
                         Get in touch!
                     </h3>
                     <p className="py-3 text-xl">
@@ -104,7 +104,7 @@ export default function About() {
                         action={CONTACT_FORM_FILE}
                         onSubmit={onSubmitContactForm}
                         id="brishty-contact-form"
-                        className="form border-solid rounded-lg border-2 bg-white p-6 mt-2 mr-2 ml-2 mb-8"
+                        className="form border-solid rounded-lg border-2 dark:border-line bg-surface p-6 mt-2 mr-2 ml-2 mb-8"
                     >
                         <input type="hidden" name="form-name" value={CONTACT_FORM_NAME} />
                         <input
@@ -112,7 +112,7 @@ export default function About() {
                             name="name"
                             id="contact-form-nam"
                             placeholder="Your Name"
-                            className="border p-2  w-full mt-3"
+                            className="border p-2  w-full mt-3 dark:bg-sunken dark:border-line"
                         />
 
                         <input
@@ -120,17 +120,17 @@ export default function About() {
                             name="email"
                             id="contact-form-email"
                             placeholder="Your Email"
-                            className="border p-2 w-full mt-3"
+                            className="border p-2 w-full mt-3 dark:bg-sunken dark:border-line"
                         />
                         <textarea
                             name="message"
                             id="contact-form-message"
                             placeholder="Write your message here"
-                            className="border p-2 mt-3 w-full form-textarea"
+                            className="border p-2 mt-3 w-full form-textarea dark:bg-sunken dark:border-line"
                         />
 
                         {sendState === 'failed' && (
-                            <p role="alert" className="mt-3 text-red-700">
+                            <p role="alert" className="mt-3 text-danger">
                                 Sorry, your message could not be sent. Please try again.
                             </p>
                         )}
@@ -139,25 +139,25 @@ export default function About() {
                             type="submit"
                             value="Submit"
                             disabled={sendState === 'sending'}
-                            className="w-full h-16 mt-6 mb-3 bg-gray-800 hover:bg-gray-600 text-white font-semibold p-3 disabled:opacity-60"
+                            className="w-full h-16 mt-6 mb-3 bg-gray-800 hover:bg-gray-600 dark:bg-gray-600 dark:hover:bg-gray-500 text-white font-semibold p-3 disabled:opacity-60"
                         >
                             {sendState === 'sending' ? 'Sending...' : 'Send Message'}
                         </button>
                     </form>
 
-                    <hr className="border-solid border-1 border-gray-400" />
+                    <hr className="border-solid border-1 border-line-strong" />
 
                     <span className="pt-6 pb-6 text-2xl">Here are few suggestions that you may find useful.</span>
 
                     <div
-                        className="container mx-auto rounded-t border-r border-b border-l border-t border-gray-300 bg-white rounded-b
+                        className="container mx-auto rounded-t border-r border-b border-l border-t border-line bg-surface rounded-b
                     p-5 flex flex-col justify-between leading-normal drop-shadow-lg cursor-pointer mb-6"
                         onClick={onClickReturnToHome}
                     >
                         <div className="flex space-x-2">
                             <HomeSvg viewBox={'0 0 24 24'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                             <div className="flex-1">
-                                <p className="pt-1 text-lg text-gray-700">Home page</p>
+                                <p className="pt-1 text-lg text-muted">Home page</p>
                             </div>
                             <div className="flex-2 float-right">
                                 <RightChevronSvg className={'pl-18 pt-1 flex-1 h-7 w-7'} viewBox={'0 0 24 24'} />
@@ -165,14 +165,14 @@ export default function About() {
                         </div>
                     </div>
                     <div
-                        className="container mx-auto rounded-t border-r border-b border-l border-t border-gray-300 bg-white rounded-b
+                        className="container mx-auto rounded-t border-r border-b border-l border-t border-line bg-surface rounded-b
                     p-5 flex flex-col justify-between leading-normal drop-shadow-lg cursor-pointer mb-6"
                         onClick={onClickTopUkWeathers}
                     >
                         <div className="flex space-x-2">
                             <GbSvg viewBox={'0 0 512 512'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                             <div className="flex-1">
-                                <p className="pt-1 text-lg text-gray-700">UK cities weather</p>
+                                <p className="pt-1 text-lg text-muted">UK cities weather</p>
                             </div>
                             <div className="flex-2 float-right">
                                 <RightChevronSvg className={'pl-18 pt-1 flex-1 h-7 w-7'} viewBox={'0 0 24 24'} />
@@ -180,14 +180,14 @@ export default function About() {
                         </div>
                     </div>
                     <div
-                        className="container mx-auto rounded-t border-r border-b border-l border-t border-gray-300 bg-white rounded-b
+                        className="container mx-auto rounded-t border-r border-b border-l border-t border-line bg-surface rounded-b
                     p-5 flex flex-col justify-between leading-normal drop-shadow-lg cursor-pointer mb-6"
                         onClick={onClickTopWorldWeathers}
                     >
                         <div className="flex space-x-2">
                             <WorldSvg viewBox={'0 0 24 24'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                             <div className="flex-1">
-                                <p className="pt-1 text-lg text-gray-700">World cities weather</p>
+                                <p className="pt-1 text-lg text-muted">World cities weather</p>
                             </div>
                             <div className="flex-2 float-right">
                                 <RightChevronSvg className={'pl-18 pt-1 flex-1 h-7 w-7'} viewBox={'0 0 24 24'} />
