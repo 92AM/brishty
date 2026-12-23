@@ -1,0 +1,76 @@
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import Footer from '../Footer';
+import { fireGoogleAnalyticsEvent } from '../../utility/BrishtyUtility';
+import {
+    GA_EVENT_NAVIGATED_ABOUT_US_ID,
+    GA_EVENT_NAVIGATED_ARKA_MITRA_WEBSITE_ID,
+    GA_EVENT_NAVIGATED_CONTACT_US_ID,
+    GA_EVENT_NAVIGATED_ICONS_ID,
+    GA_EVENT_NAVIGATED_PRIVACY_POLICY_ID,
+} from '../../utility/constants';
+
+jest.mock('../../utility/BrishtyUtility');
+
+describe('Footer', () => {
+    const fireGoogleAnalyticsEventMock = fireGoogleAnalyticsEvent as jest.Mock;
+
+    beforeEach(() => jest.clearAllMocks());
+
+    afterEach(() => jest.useRealTimers());
+
+    it('should show the logo and the tagline', () => {
+        render(<Footer />);
+
+        expect(screen.getByAltText('brishty-logo')).toHaveAttribute('src', '/images/brishty-logos/B-logos_white.png');
+        expect(screen.getByRole('heading', { name: 'Find weather today!' })).toBeInTheDocument();
+    });
+
+    it('should link to the privacy policy, about us, contact us and icons pages', () => {
+        render(<Footer />);
+
+        expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy-policy');
+        expect(screen.getByRole('link', { name: 'About us' })).toHaveAttribute('href', '/about');
+        expect(screen.getByRole('link', { name: 'Contact us' })).toHaveAttribute('href', '/about#brishty-contact-form');
+        expect(screen.getByRole('link', { name: 'Icons' })).toHaveAttribute('href', '/icons');
+    });
+
+    it('should link to the website of the creator', () => {
+        render(<Footer />);
+
+        expect(screen.getByRole('link', { name: 'Arka Mitra' })).toHaveAttribute('href', 'https://www.arkamitra.com');
+        expect(screen.getByText(/Created by/)).toBeInTheDocument();
+    });
+
+    it('should show the copyright for the current year', () => {
+        jest.useFakeTimers('modern');
+        jest.setSystemTime(new Date('2031-06-15T12:00:00Z'));
+
+        render(<Footer />);
+
+        expect(screen.getByText('Brishty © 2031')).toBeInTheDocument();
+    });
+
+    it.each([
+        ['Privacy policy', 'navigated-to-privacy-policy-page', GA_EVENT_NAVIGATED_PRIVACY_POLICY_ID],
+        ['About us', 'navigated-to-about-us-page', GA_EVENT_NAVIGATED_ABOUT_US_ID],
+        ['Contact us', 'navigated-to-contact-us-page', GA_EVENT_NAVIGATED_CONTACT_US_ID],
+        ['Icons', 'navigated-to-icons-page', GA_EVENT_NAVIGATED_ICONS_ID],
+        ['Arka Mitra', 'navigated-to-arka-mitra-website', GA_EVENT_NAVIGATED_ARKA_MITRA_WEBSITE_ID],
+    ])('should tell google analytics when the %s link is clicked', (linkName, action, value) => {
+        render(<Footer />);
+
+        fireEvent.click(screen.getByRole('link', { name: linkName }));
+
+        expect(fireGoogleAnalyticsEventMock).toHaveBeenCalledTimes(1);
+        expect(fireGoogleAnalyticsEventMock).toHaveBeenCalledWith(
+            expect.objectContaining({ action, category: 'navigated', value }),
+        );
+    });
+
+    it('should not tell google analytics anything until a link is clicked', () => {
+        render(<Footer />);
+
+        expect(fireGoogleAnalyticsEventMock).not.toHaveBeenCalled();
+    });
+});
