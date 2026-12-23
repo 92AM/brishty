@@ -13,7 +13,7 @@ beforeEach(() => {
 describe('geoApiFyAutoCompleteClient', () => {
     it('should retrieve auto complete response from Goeapify', async () => {
         const searchTerm = 'Lon';
-        const expectedUrl = `https://api.geoapify.com/v1/geocode/autocomplete?text=${searchTerm}&format=json&apiKey=${undefined}`;
+        const expectedUrl = `https://api.geoapify.com/v1/geocode/autocomplete?text=${searchTerm}&format=json&apiKey=test-geoapify-key`;
 
         // @ts-ignore
         fetchMock.mockResolvedValue(AUTO_COMPLETE_CLIENT_RESPONSE_MOCK);
