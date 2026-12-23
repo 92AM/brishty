@@ -8,6 +8,12 @@ https://www.brishty.net
 
 ## Running
 
+### API keys
+
+Keys are read from environment variables, not committed. Copy `.env.example` to `.env.local` and fill it in. On Netlify set the same names under Site configuration → Environment variables. Open-Meteo needs no key.
+
+`openWeatherMapApiKeyForMap` should be a separate OpenWeather key used only for the map tiles, so tile traffic doesn't use up the rate limit of the key used for weather lookups.
+
 ### Starting locally
 
 `npm run dev`
