@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!--
+  Not a page for visitors. Netlify scans static HTML files for forms at deploy time, and pages rendered by Next.js
+  cannot be scanned, so the contact form on the About page is declared here and posts to this file.
+  Keep the form name and the field names the same as the form in pages/about.tsx.
+  https://opennext.js.org/netlify/forms
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <title>Brishty contact form</title>
+  </head>
+  <body>
+    <form name="brishtyContactForm" data-netlify="true" action="/thanks" hidden>
+      <input type="hidden" name="form-name" value="brishtyContactForm" />
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+    </form>
+  </body>
+</html>

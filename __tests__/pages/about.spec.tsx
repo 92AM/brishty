@@ -1,7 +1,15 @@
 import React from 'react';
+import fs from 'fs';
+import path from 'path';
+import { waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import About from '../../pages/about';
-import { onClickReturnToHome, onClickTopUkWeathers, onClickTopWorldWeathers } from '../../services/NavigationHandler';
+import {
+    onClickReturnToHome,
+    onClickTopUkWeathers,
+    onClickTopWorldWeathers,
+    onContactFormSent,
+} from '../../services/NavigationHandler';
 import { renderPage } from './helpers';
 
 jest.mock('next/head', () => jest.requireActual('./helpers').nextHeadMock);
@@ -41,15 +49,115 @@ describe('About page', () => {
     });
 
     describe('contact form', () => {
-        it('should post to the thank you page as a Netlify form', () => {
+        // Pages rendered by Next.js can't be scanned by Netlify for forms, so the form is declared in a static file
+        // (https://opennext.js.org/netlify/forms). Netlify only accepts the form and field names it found in there.
+        describe('Netlify form detection (public/__forms.html)', () => {
+            const staticForm = () => {
+                const html = fs.readFileSync(path.join(__dirname, '../../public/__forms.html'), 'utf8');
+                const host = document.createElement('div');
+                host.innerHTML = (html.match(/<form[\s\S]*<\/form>/) as RegExpMatchArray)[0];
+                return host.querySelector('form') as HTMLFormElement;
+            };
+
+            it('should declare the contact form as a Netlify form', () => {
+                const form = staticForm();
+
+                expect(form).toHaveAttribute('name', 'brishtyContactForm');
+                expect(form).toHaveAttribute('data-netlify', 'true');
+                expect(form.querySelector('input[type="hidden"][name="form-name"]')).toHaveValue('brishtyContactForm');
+            });
+
+            it('should have exactly the fields of the form on the page, or Netlify would reject the submission', () => {
+                const { container } = renderPage(<About />);
+                const fieldNames = (form: HTMLFormElement) =>
+                    Array.from(form.querySelectorAll('input, textarea, select'))
+                        .map((field) => field.getAttribute('name'))
+                        .sort();
+
+                expect(fieldNames(staticForm())).toEqual(
+                    fieldNames(container.querySelector('form') as HTMLFormElement),
+                );
+            });
+        });
+
+        it('should fall back to a plain form post to that file when JavaScript is off', () => {
             const { container } = renderPage(<About />);
 
             const form = container.querySelector('form') as HTMLFormElement;
             expect(form).toHaveAttribute('name', 'brishtyContactForm');
             expect(form).toHaveAttribute('method', 'POST');
-            expect(form).toHaveAttribute('action', '/thanks');
-            expect(form).toHaveAttribute('data-netlify', 'true');
+            expect(form).toHaveAttribute('action', '/__forms.html');
             expect(form.querySelector('input[type="hidden"][name="form-name"]')).toHaveValue('brishtyContactForm');
+        });
+
+        describe('sending', () => {
+            const fetchMock = jest.fn();
+
+            beforeEach(() => {
+                (global as any).fetch = fetchMock;
+                fetchMock.mockReset();
+            });
+
+            const fillInAndSend = (renderResult: ReturnType<typeof renderPage>) => {
+                const { getByPlaceholderText, getByRole } = renderResult;
+                userEvent.type(getByPlaceholderText('Your Name'), 'Jane Doe');
+                userEvent.type(getByPlaceholderText('Your Email'), 'jane@example.com');
+                userEvent.type(getByPlaceholderText('Write your message here'), 'Love the weather map!');
+                userEvent.click(getByRole('button', { name: 'Send Message' }));
+            };
+
+            it('should post the fields to the static forms file and then show the thank you page', async () => {
+                fetchMock.mockResolvedValue({ ok: true });
+
+                fillInAndSend(renderPage(<About />));
+
+                await waitFor(() => expect(onContactFormSent).toHaveBeenCalledTimes(1));
+                expect(fetchMock).toHaveBeenCalledTimes(1);
+                const [url, init] = fetchMock.mock.calls[0];
+                expect(url).toEqual('/__forms.html');
+                expect(init.method).toEqual('POST');
+                expect(init.headers).toEqual({ 'Content-Type': 'application/x-www-form-urlencoded' });
+                expect(new URLSearchParams(init.body).get('form-name')).toEqual('brishtyContactForm');
+                expect(Object.fromEntries(new URLSearchParams(init.body))).toEqual({
+                    'form-name': 'brishtyContactForm',
+                    name: 'Jane Doe',
+                    email: 'jane@example.com',
+                    message: 'Love the weather map!',
+                });
+            });
+
+            it('should not leave the page, and say so, when the message could not be sent', async () => {
+                fetchMock.mockResolvedValue({ ok: false, status: 500 });
+
+                const result = renderPage(<About />);
+                fillInAndSend(result);
+
+                expect(await result.findByRole('alert')).toHaveTextContent(/could not be sent/);
+                expect(onContactFormSent).not.toHaveBeenCalled();
+                expect(result.getByRole('button', { name: 'Send Message' })).toBeEnabled();
+            });
+
+            it('should say so when the request itself fails, for example when offline', async () => {
+                fetchMock.mockRejectedValue(new Error('Failed to fetch'));
+
+                const result = renderPage(<About />);
+                fillInAndSend(result);
+
+                expect(await result.findByRole('alert')).toHaveTextContent(/could not be sent/);
+                expect(onContactFormSent).not.toHaveBeenCalled();
+            });
+
+            it('should stop a second click while the message is being sent', async () => {
+                let finish: (value: unknown) => void = () => undefined;
+                fetchMock.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+
+                const result = renderPage(<About />);
+                fillInAndSend(result);
+
+                expect(await result.findByRole('button', { name: 'Sending...' })).toBeDisabled();
+                finish({ ok: true });
+                await waitFor(() => expect(onContactFormSent).toHaveBeenCalledTimes(1));
+            });
         });
 
         it('should ask for a name, an email address and a message', () => {
