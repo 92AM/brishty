@@ -87,13 +87,13 @@ const SevenDayWeather = ({ item: daily }: DailyWeatherProps) => {
                                             <div>
                                                 <p className="text-center leading-relaxed text-base pt-1">Sunrise</p>
                                                 <p className="text-center">
-                                                    <b>{getFormattedDateTime(eachDay.sunrise, 'HH:MM')}</b>
+                                                    <b>{getFormattedDateTime(eachDay.sunrise, 'HH:mm')}</b>
                                                 </p>
                                             </div>
                                             <div>
                                                 <p className="text-center leading-relaxed text-base pt-1">Sunset</p>
                                                 <p className="text-center">
-                                                    <b>{getFormattedDateTime(eachDay.sunset, 'HH:MM')}</b>
+                                                    <b>{getFormattedDateTime(eachDay.sunset, 'HH:mm')}</b>
                                                 </p>
                                             </div>
                                             <div>

@@ -18,11 +18,11 @@ const DetailedCurrentWeather = ({ item: weatherDetails }: DetailedCurrentWeather
                 <div className="lg:grid lg:grid-cols-5 lg:gap-9 divide-y divide-gray-500 lg:divide-y-0">
                     <WeatherDescriptionItem
                         description={'SUNRISE'}
-                        value={moment.unix(Number(weatherDetails.current.sunrise)).format('HH:MM')}
+                        value={moment.unix(Number(weatherDetails.current.sunrise)).format('HH:mm')}
                     />
                     <WeatherDescriptionItem
                         description={'SUNSET'}
-                        value={moment.unix(Number(weatherDetails.current.sunset)).format('HH:MM')}
+                        value={moment.unix(Number(weatherDetails.current.sunset)).format('HH:mm')}
                     />
                     <WeatherDescriptionItem
                         description={'CHANCE OF RAIN'}
@@ -46,7 +46,7 @@ const DetailedCurrentWeather = ({ item: weatherDetails }: DetailedCurrentWeather
                     <WeatherDescriptionItem description={'PRESSURE'} value={`${weatherDetails.current.pressure} hPa`} />
                     <WeatherDescriptionItem
                         description={'VISIBILITY'}
-                        value={`${Number(weatherDetails.current.visibility) / 100} km`}
+                        value={`${Math.round(Number(weatherDetails.current.visibility) / 1000)} km`}
                     />
                     <WeatherDescriptionItem description={'UV INDEX'} value={weatherDetails.current.uvIndex} />
                 </div>

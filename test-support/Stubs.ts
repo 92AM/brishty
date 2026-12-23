@@ -5853,3 +5853,54 @@ export const AUTO_COMPLETE_CLIENT_RESPONSE_MOCK = {
         },
     },
 };
+
+export const OPEN_METEO_NOW = 1700003600; // falls between hourly[1] and hourly[2]
+
+export const OPEN_METEO_RESPONSE_MOCK = {
+    latitude: 51.5,
+    longitude: -0.12,
+    timezone: 'Europe/London',
+    current: {
+        time: OPEN_METEO_NOW,
+        temperature_2m: 11.6,
+        apparent_temperature: 9.4,
+        relative_humidity_2m: 81,
+        pressure_msl: 1012.3,
+        cloud_cover: 75,
+        wind_speed_10m: 4.2,
+        wind_direction_10m: 230,
+        weather_code: 61,
+        is_day: 0,
+        visibility: 9000,
+    },
+    hourly: {
+        time: [
+            OPEN_METEO_NOW - 7200,
+            OPEN_METEO_NOW - 3600,
+            OPEN_METEO_NOW + 1800,
+            OPEN_METEO_NOW + 5400,
+            OPEN_METEO_NOW + 9000,
+        ],
+        temperature_2m: [8, 9, 10.4, 11.5, 12],
+        precipitation_probability: [0, 10, 20, 30, 40],
+        weather_code: [0, 1, 2, 3, 61],
+        is_day: [0, 0, 0, 1, 1],
+    },
+    daily: {
+        time: [1700000000, 1700086400],
+        sunrise: [1700030000, 1700116400],
+        sunset: [1700060000, 1700146400],
+        temperature_2m_max: [12.4, 13.5],
+        temperature_2m_min: [6.2, 7.5],
+        apparent_temperature_max: [10.2, 11.5],
+        apparent_temperature_min: [4.1, 5.5],
+        precipitation_probability_max: [55, 5],
+        weather_code: [63, 0],
+        uv_index_max: [1.5, 2.25],
+        wind_speed_10m_max: [8.1, 3.3],
+        wind_direction_10m_dominant: [200, 10],
+        cloud_cover_mean: [90, 10],
+        pressure_msl_mean: [1010.4, 1020.1],
+        relative_humidity_2m_mean: [85, 60],
+    },
+};

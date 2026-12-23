@@ -7,21 +7,20 @@ import {
 import { Coordinate } from '../../interfaces';
 import {
     NEARBY_LOCATIONS_PARSED_MOCK,
-    WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK,
-    WEATHER_MAP_DETAILS_BY_LAT_LON_CLIENT_RESPONSE_MOCK,
+    OPEN_METEO_RESPONSE_MOCK,
     WEATHER_OF_A_LOCATION_CLIENT_PARSED_MOCK,
     WEATHER_OF_A_LOCATION_CLIENT_RESPONSE_MOCK,
 } from '../../test-support/Stubs';
 import { openWeatherMapLocationDetailsClient } from '../../apis/OpenWeatherMapLocationDetailsClient';
-import { openWeatherMapWeatherDetailsClient } from '../../apis/OpenWeatherMapWeatherDetailsClient';
+import { openMeteoWeatherDetailsClient } from '../../apis/OpenMeteoWeatherDetailsClient';
 import { getNearbyLocations, removeSourceLocationFromNearbyLocation } from '../NearbyLocationsService';
 
 jest.mock('../../apis/OpenWeatherMapLocationDetailsClient');
-jest.mock('../../apis/OpenWeatherMapWeatherDetailsClient');
+jest.mock('../../apis/OpenMeteoWeatherDetailsClient');
 jest.mock('../NearbyLocationsService');
 
 const openWeatherMapLocationDetailsClientMock = openWeatherMapLocationDetailsClient as jest.Mock;
-const openWeatherMapWeatherDetailsClientMock = openWeatherMapWeatherDetailsClient as jest.Mock;
+const openMeteoWeatherDetailsClientMock = openMeteoWeatherDetailsClient as jest.Mock;
 const getNearbyLocationsMock = getNearbyLocations as jest.Mock;
 const removeSourceLocationFromNearbyLocationMock = removeSourceLocationFromNearbyLocation as jest.Mock;
 
@@ -49,22 +48,35 @@ describe('WeatherDetailsService', () => {
 
     it('should get full weather details by location', async () => {
         openWeatherMapLocationDetailsClientMock.mockResolvedValue(WEATHER_OF_A_LOCATION_CLIENT_RESPONSE_MOCK);
-        openWeatherMapWeatherDetailsClientMock.mockResolvedValue(WEATHER_MAP_DETAILS_BY_LAT_LON_CLIENT_RESPONSE_MOCK);
+        openMeteoWeatherDetailsClientMock.mockResolvedValue(OPEN_METEO_RESPONSE_MOCK);
         getNearbyLocationsMock.mockResolvedValue(NEARBY_LOCATIONS_PARSED_MOCK);
         removeSourceLocationFromNearbyLocationMock.mockReturnValue(nearbyLocationsExcludingSourceMock);
 
         const result = await getWeatherDetailsByLocationName('London');
 
-        expect(result).toEqual(WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK);
+        expect(openMeteoWeatherDetailsClientMock).toHaveBeenCalledWith(51.5085, -0.1257);
+        expect(result).toMatchObject({
+            locationName: 'London',
+            latitude: 51.5,
+            longitude: -0.12,
+            timezone: 'Europe/London',
+            countryCode: 'GB',
+            nearbyLocations: nearbyLocationsExcludingSourceMock,
+        });
+        expect(result.current.currentTemp).toBe('12°');
+        expect(result.hourly).toHaveLength(3);
+        expect(result.daily).toHaveLength(2);
     });
 
     it('should get full weather details by geo location', async () => {
-        openWeatherMapWeatherDetailsClientMock.mockResolvedValue(WEATHER_MAP_DETAILS_BY_LAT_LON_CLIENT_RESPONSE_MOCK);
+        openMeteoWeatherDetailsClientMock.mockResolvedValue(OPEN_METEO_RESPONSE_MOCK);
         getNearbyLocationsMock.mockResolvedValue(NEARBY_LOCATIONS_PARSED_MOCK);
         removeSourceLocationFromNearbyLocationMock.mockReturnValue(nearbyLocationsExcludingSourceMock);
 
         const result = await getWeatherDetailsByGeoLocation('London', '51.5085', '-0.1257', 'GB');
 
-        expect(result).toEqual(WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK);
+        expect(openMeteoWeatherDetailsClientMock).toHaveBeenCalledWith('51.5085', '-0.1257');
+        expect(result).toMatchObject({ locationName: 'London', countryCode: 'GB', timezone: 'Europe/London' });
+        expect(result.daily).toHaveLength(2);
     });
 });

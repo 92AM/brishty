@@ -36,3 +36,5 @@ export const handler: (_req: NextApiRequest, res: NextApiResponse) => Promise<vo
         res.status(500).json({ statusCode: 500, message: errorMessage });
     }
 };
+
+export default handler;

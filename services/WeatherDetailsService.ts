@@ -1,42 +1,16 @@
 /* eslint-disable  @typescript-eslint/explicit-module-boundary-types */
 
 import { openWeatherMapLocationDetailsClient } from '../apis/OpenWeatherMapLocationDetailsClient';
-import { openWeatherMapWeatherDetailsClient } from '../apis/OpenWeatherMapWeatherDetailsClient';
-import {
-    Coordinate,
-    Current,
-    Daily,
-    FeelLike,
-    Hour,
-    LocationCurrentWeather,
-    NearbyLocation,
-    Temperature,
-    Weather,
-    WeatherDetails,
-} from '../interfaces';
+import { Coordinate, LocationCurrentWeather, NearbyLocation, Weather, WeatherDetails } from '../interfaces';
 import { convertKelvinToCelsius } from '../utility/BrishtyUtility';
 import { NEARBY_LOCATION_RADIUS, NEARBY_LOCATION_TYPE, NEARBY_LOCATIONS_LIMIT } from '../utility/constants';
 import { getNearbyLocations, removeSourceLocationFromNearbyLocation } from './NearbyLocationsService';
-
-const mapToTemperature = (temperature: any): Temperature => {
-    return {
-        min: convertKelvinToCelsius(temperature.min),
-        max: convertKelvinToCelsius(temperature.max),
-        day: convertKelvinToCelsius(temperature.day),
-        night: convertKelvinToCelsius(temperature.night),
-        evening: convertKelvinToCelsius(temperature.eve),
-        morning: convertKelvinToCelsius(temperature.morn),
-    } as Temperature;
-};
-
-const mapToFeelsLike = (feelsLike: any): FeelLike => {
-    return {
-        day: convertKelvinToCelsius(feelsLike.day),
-        night: convertKelvinToCelsius(feelsLike.night),
-        evening: convertKelvinToCelsius(feelsLike.eve),
-        morning: convertKelvinToCelsius(feelsLike.morn),
-    } as FeelLike;
-};
+import {
+    mapToCurrentWeatherOpenMeteo,
+    mapToDailyWeatherOpenMeteo,
+    mapToHourlyWeatherOpenMeteo,
+} from './OpenMeteoWeatherDetailsService';
+import { openMeteoWeatherDetailsClient } from '../apis/OpenMeteoWeatherDetailsClient';
 
 const mapToWeather = (weather: any): Weather => {
     return {
@@ -44,66 +18,6 @@ const mapToWeather = (weather: any): Weather => {
         description: weather.description,
         icon: weather.icon,
     } as Weather;
-};
-
-const mapToCurrentWeather = (weatherDetailsJson: any): Current => {
-    const current = weatherDetailsJson.current;
-    const weather = mapToWeather(current.weather[0]);
-
-    return {
-        currentTemp: convertKelvinToCelsius(current.temp),
-        maxTemp: convertKelvinToCelsius(weatherDetailsJson.daily[0].temp.max),
-        minTemp: convertKelvinToCelsius(weatherDetailsJson.daily[0].temp.min),
-        weather: weather,
-        dateTime: current.dt,
-        sunrise: current.sunrise,
-        sunset: current.sunset,
-        feelsLike: convertKelvinToCelsius(current.feels_like),
-        pressure: current.pressure,
-        humidity: current.humidity,
-        uvIndex: current.uvi,
-        visibility: current.visibility,
-        windSpeed: current.wind_speed,
-        windDegree: current.wind_deg,
-        cloudiness: current.clouds,
-    } as Current;
-};
-
-const mapToHourlyWeather = (weatherDetailsJson: any): Hour[] => {
-    const toHourWeather = (hour: any): Hour => {
-        return {
-            dateTime: hour.dt,
-            temperature: convertKelvinToCelsius(hour.temp),
-            weather: mapToWeather(hour.weather[0]),
-            probabilityOfPrecipitation: hour.pop,
-        };
-    };
-
-    return weatherDetailsJson.hourly.map((hour: any) => toHourWeather(hour));
-};
-
-const mapToDailyWeather = (weatherDetailsJson: any): Daily[] => {
-    const toDailyWeather = (dailyItem: any) => {
-        return {
-            dateTime: dailyItem.dt,
-            sunrise: dailyItem.sunrise,
-            sunset: dailyItem.sunset,
-            moonrise: dailyItem.moonrise,
-            moonset: dailyItem.moonset,
-            temperature: mapToTemperature(dailyItem.temp),
-            feelsLike: mapToFeelsLike(dailyItem.feels_like),
-            weather: mapToWeather(dailyItem.weather[0]),
-            pressure: dailyItem.pressure,
-            humidity: dailyItem.humidity,
-            windSpeed: dailyItem.wind_speed,
-            windDegree: dailyItem.wind_deg,
-            cloudiness: dailyItem.clouds,
-            probabilityOfPrecipitation: dailyItem.pop,
-            uvIndex: dailyItem.uvi,
-        };
-    };
-
-    return weatherDetailsJson.daily.map((dailyItem: any) => toDailyWeather(dailyItem));
 };
 
 export const mapToCoordinate = (coordinate: any): Coordinate => {
@@ -135,14 +49,14 @@ const mapWeatherDetailsJsonToWeatherDetailsObject = (
     nearbyLocations: NearbyLocation[],
     countryCode: string | undefined | string[],
 ): WeatherDetails => {
-    const currentWeather = mapToCurrentWeather(weatherDetailsJson);
-    const hourly = mapToHourlyWeather(weatherDetailsJson);
-    const daily = mapToDailyWeather(weatherDetailsJson);
+    const currentWeather = mapToCurrentWeatherOpenMeteo(weatherDetailsJson);
+    const hourly = mapToHourlyWeatherOpenMeteo(weatherDetailsJson);
+    const daily = mapToDailyWeatherOpenMeteo(weatherDetailsJson);
 
     return {
         locationName: locationName,
-        latitude: weatherDetailsJson.lat,
-        longitude: weatherDetailsJson.lon,
+        latitude: weatherDetailsJson.latitude,
+        longitude: weatherDetailsJson.longitude,
         timezone: weatherDetailsJson.timezone,
         current: currentWeather,
         hourly: hourly,
@@ -173,10 +87,11 @@ export const getWeatherDetailsByLocationName = async (
     locationName: string | string[] | undefined,
 ): Promise<WeatherDetails> => {
     const searchedLocationCurrentWeather = await getLocationCurrentWeather(locationName);
-    const weatherDetailForGivenLocationAsJson = await openWeatherMapWeatherDetailsClient(
+    const weatherDetailForGivenLocationAsJson = await openMeteoWeatherDetailsClient(
         searchedLocationCurrentWeather.coordinate.latitude,
         searchedLocationCurrentWeather.coordinate.longitude,
     );
+
     const nearbyLocations = await getNearbyLocations(
         searchedLocationCurrentWeather.coordinate.latitude,
         searchedLocationCurrentWeather.coordinate.longitude,
@@ -202,7 +117,7 @@ export const getWeatherDetailsByGeoLocation = async (
     longitude: string | string[] | undefined,
     countryCode: string | string[] | undefined,
 ): Promise<WeatherDetails> => {
-    const weatherDetailForGivenLocationAsJson = await openWeatherMapWeatherDetailsClient(latitude, longitude);
+    const weatherDetailForGivenLocationAsJson = await openMeteoWeatherDetailsClient(latitude, longitude);
     const nearbyLocations = await getNearbyLocations(
         latitude,
         longitude,

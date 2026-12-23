@@ -14,7 +14,7 @@ https://www.brishty.net
 
 The app should start locally here : http://localhost:3000/
 
-Example weather page : http://localhost:3000/weather/Soho,%20GB
+Example weather page : http://localhost:3000/weather/London
 
 ### Building in production
 
@@ -32,8 +32,10 @@ Fixing lint issues : `npm run lint:fix`
 
 ## Third-party APIs used in Brishty
 
-* OpenWeather : https://openweathermap.org/api 
-* GeoDB Cities : https://rapidapi.com/wirefreethought/api/geodb-cities
-* Algolia places (deprecated and not in use anymore) : https://community.algolia.com/places/ 
-* Geoapify Autocomplete : https://www.geoapify.com/address-autocomplete 
-* NY Times : https://developer.nytimes.com/docs/top-stories-product/1/overview 
+* Open-Meteo (forecast: current, hourly, 7-day, no key needed) : https://open-meteo.com/en/docs
+* OpenWeather (current weather and coordinates lookup by city name, map tiles) : https://openweathermap.org/api
+* GeoDB Cities (nearby locations) : https://rapidapi.com/wirefreethought/api/geodb-cities
+* Geoapify Autocomplete : https://www.geoapify.com/address-autocomplete
+* NY Times Top Stories : https://developer.nytimes.com/docs/top-stories-product/1/overview
+
+Weather icons are still OpenWeather's icon set; Open-Meteo's WMO weather codes are translated to those icon codes in `services/OpenMeteoWeatherDetailsService.ts`.
