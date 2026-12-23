@@ -2,12 +2,16 @@ import React from 'react';
 import WeatherDescriptionItem from './WeatherDescriptionItem';
 import { WeatherDetails } from '../interfaces';
 import { getFormattedDateTime, windDegreeToText } from '../utility/BrishtyUtility';
+import { useTemperatureUnit } from '../contexts/UnitsContext';
+import { formatTemperature } from '../utility/TemperatureUtility';
 
 type DetailedCurrentWeatherProps = {
     item: WeatherDetails;
 };
 
 const DetailedCurrentWeather = ({ item: weatherDetails }: DetailedCurrentWeatherProps) => {
+    const { unit } = useTemperatureUnit();
+
     return (
         <div className="bg-gray-800 text-white text-2l text-center p-8">
             <div
@@ -37,7 +41,10 @@ const DetailedCurrentWeather = ({ item: weatherDetails }: DetailedCurrentWeather
                 </div>
 
                 <div className="lg:grid lg:grid-cols-5 lg:gap-9 divide-y divide-gray-500 lg:divide-y-0">
-                    <WeatherDescriptionItem description={'FEELS LIKE'} value={`${weatherDetails.current.feelsLike}C`} />
+                    <WeatherDescriptionItem
+                        description={'FEELS LIKE'}
+                        value={formatTemperature(weatherDetails.current.feelsLike, unit)}
+                    />
                     <WeatherDescriptionItem
                         description={'CLOUDINESS'}
                         value={`${weatherDetails.current.cloudiness}%`}

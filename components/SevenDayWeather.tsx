@@ -1,6 +1,8 @@
 import React from 'react';
 import { Daily } from '../interfaces';
 import { getFormattedDateTime, windDegreeToText } from '../utility/BrishtyUtility';
+import { useTemperatureUnit } from '../contexts/UnitsContext';
+import { formatTemperature } from '../utility/TemperatureUtility';
 
 type DailyWeatherProps = {
     item: Daily[];
@@ -9,6 +11,7 @@ type DailyWeatherProps = {
 };
 
 const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
+    const { unit } = useTemperatureUnit();
     const dateTimeFormat = 'dddd';
 
     return (
@@ -53,13 +56,13 @@ const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
                                             <div>
                                                 <p className="text-center leading-relaxed text-base pt-1">High</p>
                                                 <p className="text-center">
-                                                    <b>{eachDay.temperature.max}C</b>
+                                                    <b>{formatTemperature(eachDay.temperature.max, unit)}</b>
                                                 </p>
                                             </div>
                                             <div>
                                                 <p className="text-center leading-relaxed text-base pt-1">Low</p>
                                                 <p className="text-center">
-                                                    <b>{eachDay.temperature.min}C</b>
+                                                    <b>{formatTemperature(eachDay.temperature.min, unit)}</b>
                                                 </p>
                                             </div>
                                             <div>
@@ -109,7 +112,7 @@ const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
                                                     Feels like (morn)
                                                 </p>
                                                 <p className="text-center">
-                                                    <b>{eachDay.feelsLike.morning}C</b>
+                                                    <b>{formatTemperature(eachDay.feelsLike.morning, unit)}</b>
                                                 </p>
                                             </div>
                                             <div>
@@ -117,7 +120,7 @@ const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
                                                     Feels like (day)
                                                 </p>
                                                 <p className="text-center">
-                                                    <b>{eachDay.feelsLike.day}C</b>
+                                                    <b>{formatTemperature(eachDay.feelsLike.day, unit)}</b>
                                                 </p>
                                             </div>
                                             <div>
@@ -125,7 +128,7 @@ const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
                                                     Feels like (eve)
                                                 </p>
                                                 <p className="text-center">
-                                                    <b>{eachDay.feelsLike.evening}C</b>
+                                                    <b>{formatTemperature(eachDay.feelsLike.evening, unit)}</b>
                                                 </p>
                                             </div>
                                             <div>
@@ -133,7 +136,7 @@ const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
                                                     Feels like (night)
                                                 </p>
                                                 <p className="text-center">
-                                                    <b>{eachDay.feelsLike.night}C</b>
+                                                    <b>{formatTemperature(eachDay.feelsLike.night, unit)}</b>
                                                 </p>
                                             </div>
                                         </div>

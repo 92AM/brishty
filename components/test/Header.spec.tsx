@@ -1,6 +1,7 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import Header from '../Header';
+import { UnitsContextProvider } from '../../contexts/UnitsContext';
 import { fireGoogleAnalyticsEvent } from '../../utility/BrishtyUtility';
 import {
     GA_EVENT_INTERACTION_EXPAND_NAV_BAR_SEARCH_BOX_ID,
@@ -64,6 +65,51 @@ describe('Header', () => {
             expect(fireGoogleAnalyticsEventMock).toHaveBeenCalledWith(
                 expect.objectContaining({ action, category: 'navigated', value }),
             );
+        });
+    });
+
+    describe('temperature unit switch', () => {
+        afterEach(() => {
+            jest.restoreAllMocks();
+            window.localStorage.clear();
+        });
+
+        it('should have the switch with the other links, so it is in the menu on small screens and in the header on large ones', () => {
+            const { container } = render(<Header />);
+
+            const group = within(navContent(container)).getByRole('radiogroup', { name: 'Temperature unit' });
+
+            expect(
+                within(group)
+                    .getAllByRole('radio')
+                    .map((radio) => radio.textContent),
+            ).toEqual(['°C', '°F']);
+        });
+
+        it('should be hidden with the other links until the menu is opened on small screens', () => {
+            const { container } = render(<Header />);
+            expect(navContent(container)).toHaveClass('hidden');
+
+            fireEvent.click(menuToggle(container));
+
+            expect(navContent(container)).not.toHaveClass('hidden');
+            expect(within(navContent(container)).getByRole('radiogroup')).toBeInTheDocument();
+        });
+
+        it('should let the visitor pick the unit from the header', () => {
+            jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-GB');
+            window.localStorage.clear();
+            render(
+                <UnitsContextProvider>
+                    <Header />
+                </UnitsContextProvider>,
+            );
+            expect(screen.getByRole('radio', { name: '°C' })).toHaveAttribute('aria-checked', 'true');
+
+            fireEvent.click(screen.getByRole('radio', { name: '°F' }));
+
+            expect(screen.getByRole('radio', { name: '°F' })).toHaveAttribute('aria-checked', 'true');
+            expect(screen.getByRole('radio', { name: '°C' })).toHaveAttribute('aria-checked', 'false');
         });
     });
 

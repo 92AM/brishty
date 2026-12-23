@@ -1,12 +1,16 @@
 import React from 'react';
 import { LocationCurrentWeather } from '../interfaces';
 import { RightChevronSvg } from './SvgFactory';
+import { useTemperatureUnit } from '../contexts/UnitsContext';
+import { formatTemperature } from '../utility/TemperatureUtility';
 
 type TopLocationsWeatherPreviewsProps = {
     items: LocationCurrentWeather[];
 };
 
 const TopLocationsWeatherPreviews = ({ items: locationsWeathers }: TopLocationsWeatherPreviewsProps) => {
+    const { unit } = useTemperatureUnit();
+
     return (
         <div
             className="p-6 grid grid-cols-1
@@ -40,9 +44,11 @@ const TopLocationsWeatherPreviews = ({ items: locationsWeathers }: TopLocationsW
                                     alt={'weather icon'}
                                 />
                                 <div className="flex-1 float-right">
-                                    <p className="pt-1 text-2xl text-gray-700">{locationWeather.temperature}C</p>
+                                    <p className="pt-1 text-2xl text-gray-700">
+                                        {formatTemperature(locationWeather.temperature, unit)}
+                                    </p>
                                     <p className="text-gray-700 text-sm font-medium">
-                                        Feels like : {locationWeather.feelsLike}C
+                                        Feels like : {formatTemperature(locationWeather.feelsLike, unit)}
                                     </p>
                                     <p className="text-gray-700 text-sm capitalize font-medium">
                                         {locationWeather.weather.description}

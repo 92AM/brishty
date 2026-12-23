@@ -37,15 +37,15 @@ export const secondLocationCurrentWeather: LocationCurrentWeather = {
     locationName: 'Paris',
     countryCode: 'FR',
     imageLink: '/images/paris.jpg',
-    temperature: '14°',
-    feelsLike: '12°',
+    temperature: 14,
+    feelsLike: 12,
     weather: { main: 'Rain', description: 'light rain', icon: '10d' },
 };
 
 export const mainLocationForMap: MainLocationForMap = {
     coordinate: { latitude: '51.5085', longitude: '-0.1257' },
     locationName: 'London',
-    temperature: '10°',
+    temperature: 10,
     countryCode: 'GB',
 };
 

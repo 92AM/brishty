@@ -5,6 +5,7 @@ import { fireGoogleAnalyticsEvent } from '../../utility/BrishtyUtility';
 import { GA_EVENT_INTERACTION_DISPLAY_HOURLY_WEATHER_MODAL_ID } from '../../utility/constants';
 import { formatLocal, hourly } from './fixtures';
 import { Hour } from '../../interfaces';
+import { renderWithUnit } from './renderWithUnit';
 
 // Only the Google Analytics call is replaced, the time formatting is real.
 jest.mock('../../utility/BrishtyUtility', () => ({
@@ -18,19 +19,19 @@ describe('HourlyWeather', () => {
     const threeHours: Hour[] = [
         {
             dateTime: hourly[0].dateTime,
-            temperature: '27°',
+            temperature: 27,
             probabilityOfPrecipitation: '0.04',
             weather: { main: 'Clouds', description: 'broken clouds', icon: '04d' },
         },
         {
             dateTime: hourly[1].dateTime,
-            temperature: '25°',
+            temperature: 25,
             probabilityOfPrecipitation: '0.46',
             weather: { main: 'Rain', description: 'light rain', icon: '10d' },
         },
         {
             dateTime: hourly[2].dateTime,
-            temperature: '24°',
+            temperature: 24,
             probabilityOfPrecipitation: '0.8',
             weather: { main: 'Rain', description: 'heavy rain', icon: '11d' },
         },
@@ -183,5 +184,37 @@ describe('HourlyWeather', () => {
 
         render(<HourlyWeather item={hours} timeZone="America/New_York" />);
         expect(screen.getByText('17:00')).toBeInTheDocument();
+    });
+
+    describe('in Fahrenheit', () => {
+        it('should show the temperature of each hour in Fahrenheit', () => {
+            renderWithUnit(<HourlyWeather item={threeHours} />, 'F');
+
+            expect(hourButtons().map((button) => button.querySelectorAll('h1')[1].textContent)).toEqual([
+                '81°F',
+                '77°F',
+                '75°F',
+            ]);
+        });
+
+        it('should round each temperature after converting it', () => {
+            // 10.4°C is 50.72°F, 0°C is 32°F and -0.4°C is 31.28°F
+            const hours = [10.4, 0, -0.4, -40].map((temperature) => ({ ...threeHours[0], temperature }));
+
+            renderWithUnit(<HourlyWeather item={hours} />, 'F');
+
+            expect(hourButtons().map((button) => button.querySelectorAll('h1')[1].textContent)).toEqual([
+                '51°F',
+                '32°F',
+                '31°F',
+                '-40°F',
+            ]);
+        });
+
+        it('should show a placeholder for an hour without a temperature', () => {
+            renderWithUnit(<HourlyWeather item={[{ ...threeHours[0], temperature: null }]} />, 'F');
+
+            expect(hourButtons()[0].querySelectorAll('h1')[1]).toHaveTextContent('--°F');
+        });
     });
 });

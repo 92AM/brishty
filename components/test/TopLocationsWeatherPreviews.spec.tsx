@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import TopLocationsWeatherPreviews from '../TopLocationsWeatherPreviews';
 import { locationCurrentWeather, secondLocationCurrentWeather } from './fixtures';
+import { renderWithUnit } from './renderWithUnit';
 
 describe('TopLocationsWeatherPreviews', () => {
     it('should show a card with the weather for a location', () => {
@@ -47,5 +48,18 @@ describe('TopLocationsWeatherPreviews', () => {
         render(<TopLocationsWeatherPreviews items={[]} />);
 
         expect(screen.queryByRole('link', { name: 'View Weather' })).not.toBeInTheDocument();
+    });
+
+    it('should show the temperatures in Fahrenheit when the visitor chose it', () => {
+        renderWithUnit(
+            <TopLocationsWeatherPreviews items={[locationCurrentWeather, secondLocationCurrentWeather]} />,
+            'F',
+        );
+
+        expect(screen.getByText('50°F')).toBeInTheDocument();
+        expect(screen.getByText('Feels like : 49°F')).toBeInTheDocument();
+        expect(screen.getByText('57°F')).toBeInTheDocument();
+        expect(screen.getByText('Feels like : 54°F')).toBeInTheDocument();
+        expect(screen.queryByText('10°C')).not.toBeInTheDocument();
     });
 });

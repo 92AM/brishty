@@ -1,7 +1,7 @@
 import { LayerGroup, LayersControl, MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import { MainLocationForMap, MapProps, NearbyLocationForMap } from '../interfaces';
+import { Celsius, MainLocationForMap, MapProps, NearbyLocationForMap } from '../interfaces';
 import React, { Fragment } from 'react';
 import { MAIN_LOCATION_MAP_ICON_SIZE, NEARBY_LOCATION_MAP_ICON_SIZE } from '../utility/constants';
 import { openWeatherMapApiKeyForMap } from '../services/ApplicationEnvironmentConfigService';
@@ -10,6 +10,8 @@ import { executeExpandedMapSearch, searchWeatherByGeoLocation } from '../service
 import MapControlsExecutor from './MapControlsExecutor';
 import { getMainLocationPinSvgIcon, getNearbyLocationPinSvgIcon } from './SvgFactory';
 import { getWindow } from '../services/BrowserService';
+import { useTemperatureUnit } from '../contexts/UnitsContext';
+import { formatTemperature } from '../utility/TemperatureUtility';
 
 const OWM_API_KEY = openWeatherMapApiKeyForMap;
 
@@ -38,6 +40,28 @@ interface MapLayerProps {
     mapLayerUrl: string;
     checked: boolean;
 }
+
+// The one place on the map that shows a temperature. It reads the unit itself, so only this text is drawn again when
+// the visitor switches units and the map, its layers and the tiles it loaded are left alone.
+const MainLocationPopupText = ({
+    locationName,
+    temperature,
+}: {
+    locationName: string;
+    temperature: Celsius | undefined;
+}) => {
+    const { unit } = useTemperatureUnit();
+
+    return (
+        <>
+            <span className={'p-1 text-gray-800 text-lg'}>{locationName}</span> <br />
+            <span className={'p-1 text-gray-800 text-sm'}>
+                Temperature : {formatTemperature(temperature, unit, { showUnit: false })}
+            </span>{' '}
+            <br />
+        </>
+    );
+};
 
 type CombinedMapProps = {
     mainLocationForMap?: MainLocationForMap;
@@ -134,14 +158,12 @@ const Map = ({
                             html: getMainLocationPinSvgIcon(),
                         })}
                     >
-                        {mainLocationForMap?.locationName && mainLocationForMap?.temperature && (
+                        {mainLocationForMap?.locationName && Number.isFinite(mainLocationForMap?.temperature) && (
                             <Popup>
-                                <span className={'p-1 text-gray-800 text-lg'}>{mainLocationForMap.locationName}</span>{' '}
-                                <br />
-                                <span className={'p-1 text-gray-800 text-sm'}>
-                                    Temperature : {mainLocationForMap.temperature}
-                                </span>{' '}
-                                <br />
+                                <MainLocationPopupText
+                                    locationName={mainLocationForMap.locationName}
+                                    temperature={mainLocationForMap.temperature}
+                                />
                             </Popup>
                         )}
                     </Marker>

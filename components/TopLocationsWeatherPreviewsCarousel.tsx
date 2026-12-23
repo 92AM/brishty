@@ -3,6 +3,8 @@ import { LocationCurrentWeather } from '../interfaces';
 import { getWindow } from '../services/BrowserService';
 import HomePageRegionHeader from './HomePageRegionHeader';
 import { RightChevronSvg } from './SvgFactory';
+import { useTemperatureUnit } from '../contexts/UnitsContext';
+import { formatTemperature } from '../utility/TemperatureUtility';
 
 type TopLocationsWeatherPreviewsCarouselProps = {
     items: LocationCurrentWeather[];
@@ -14,6 +16,7 @@ const onClickLoadViewMoreLocationPage = (location: string) => {
 };
 
 const TopLocationsWeatherPreviewsCarousel = ({ items, mainLocation }: TopLocationsWeatherPreviewsCarouselProps) => {
+    const { unit } = useTemperatureUnit();
     const topForecasts: any = [];
     items.forEach((locationWeather, index) => {
         const location = locationWeather.locationName + ', ' + locationWeather.countryCode;
@@ -41,9 +44,11 @@ const TopLocationsWeatherPreviewsCarousel = ({ items, mainLocation }: TopLocatio
                             loading={'lazy'}
                         />
                         <div className="flex-1 float-right">
-                            <p className="pt-1 text-2xl text-gray-700">{locationWeather.temperature}C</p>
+                            <p className="pt-1 text-2xl text-gray-700">
+                                {formatTemperature(locationWeather.temperature, unit)}
+                            </p>
                             <p className="text-gray-700 text-sm font-medium">
-                                Feels like : {locationWeather.feelsLike}C
+                                Feels like : {formatTemperature(locationWeather.feelsLike, unit)}
                             </p>
                             <p className="text-gray-700 text-sm capitalize font-medium">
                                 {locationWeather.weather.description}

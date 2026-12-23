@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react';
 import WeatherLocationDetails from '../WeatherLocationDetails';
 import { WEATHER_DETAILS_PAGE_STATIC_MAP_PROPS } from '../../utility/StaticMapPropsFactory';
 import { daily, nearbyLocations, weatherDetails as weatherDetailsFixture } from './fixtures';
+import { renderWithUnit } from './renderWithUnit';
 
 /*
  * The page parts that need a browser (layout with next/head, the leaflet map and the cookie modal loader)
@@ -95,11 +96,27 @@ describe('WeatherLocationDetails', () => {
                     mainLocationForMap: {
                         coordinate: { latitude: '51.5085', longitude: '-0.1257' },
                         locationName: 'London',
-                        temperature: '27°',
+                        temperature: 27,
                         countryCode: 'GB',
                     },
                 }),
             );
+        });
+
+        it('should give the map the temperature in Celsius whatever unit the visitor chose, the map shows it in theirs', () => {
+            renderWithUnit(<WeatherLocationDetails weatherDetails={weatherDetails} />, 'F');
+
+            expect(mockMapLoaderProps).toHaveBeenLastCalledWith(
+                expect.objectContaining({ mainLocationForMap: expect.objectContaining({ temperature: 27 }) }),
+            );
+        });
+
+        it('should show the current and hourly weather in Fahrenheit when the visitor chose it', () => {
+            renderWithUnit(<WeatherLocationDetails weatherDetails={weatherDetails} />, 'F');
+
+            expect(screen.getByRole('heading', { level: 1, name: '81°' })).toBeInTheDocument();
+            expect(screen.getByText('High : 82°F')).toBeInTheDocument();
+            expect(screen.queryByText('High : 28°C')).not.toBeInTheDocument();
         });
 
         it('should use the map props of the weather details page', () => {

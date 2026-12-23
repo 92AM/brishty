@@ -1,6 +1,6 @@
 /* eslint-disable  @typescript-eslint/explicit-module-boundary-types */
 
-import { Current, Daily, Hour, Weather } from '../interfaces';
+import { Celsius, Current, Daily, Hour, Weather } from '../interfaces';
 
 /**
  * Open-Meteo reports a numeric WMO weather code. The UI was built around OpenWeather's
@@ -49,7 +49,10 @@ export const mapWeatherCodeToWeather = (weatherCode: number, isDay: number): Wea
     };
 };
 
-const formatCelsius = (temperature: number): string => `${Math.round(temperature)}°`;
+// Open-Meteo gives temperatures in Celsius already, they stay numbers (null when one is missing). Rounding and the
+// choice of Celsius or Fahrenheit happen when the temperature is shown, see `formatTemperature`.
+const toCelsius = (temperature: unknown): Celsius =>
+    typeof temperature === 'number' && Number.isFinite(temperature) ? temperature : null;
 
 // Open-Meteo gives a percentage, the UI multiplies by 100 (OpenWeather style fraction).
 const percentageToFraction = (percentage: number | undefined): number => (percentage ?? 0) / 100;
@@ -58,14 +61,14 @@ export const mapToCurrentWeatherOpenMeteo = (weatherDetailsJson: any): Current =
     const { current, daily } = weatherDetailsJson;
 
     return {
-        currentTemp: formatCelsius(current.temperature_2m),
-        maxTemp: formatCelsius(daily.temperature_2m_max[0]),
-        minTemp: formatCelsius(daily.temperature_2m_min[0]),
+        currentTemp: toCelsius(current.temperature_2m),
+        maxTemp: toCelsius(daily.temperature_2m_max[0]),
+        minTemp: toCelsius(daily.temperature_2m_min[0]),
         weather: mapWeatherCodeToWeather(current.weather_code, current.is_day),
         dateTime: current.time,
         sunrise: daily.sunrise[0],
         sunset: daily.sunset[0],
-        feelsLike: formatCelsius(current.apparent_temperature),
+        feelsLike: toCelsius(current.apparent_temperature),
         pressure: current.pressure_msl,
         humidity: current.relative_humidity_2m,
         uvIndex: daily.uv_index_max[0],
@@ -92,7 +95,7 @@ export const mapToHourlyWeatherOpenMeteo = (weatherDetailsJson: any): Hour[] => 
         const index = firstIndex + offset;
         return {
             dateTime: time,
-            temperature: formatCelsius(hourly.temperature_2m[index]),
+            temperature: toCelsius(hourly.temperature_2m[index]),
             weather: mapWeatherCodeToWeather(hourly.weather_code[index], hourly.is_day[index]),
             probabilityOfPrecipitation: percentageToFraction(hourly.precipitation_probability?.[index]),
         };
@@ -103,10 +106,10 @@ export const mapToDailyWeatherOpenMeteo = (weatherDetailsJson: any): Daily[] => 
     const { daily } = weatherDetailsJson;
 
     return daily.time.map((time: number, index: number) => {
-        const max = formatCelsius(daily.temperature_2m_max[index]);
-        const min = formatCelsius(daily.temperature_2m_min[index]);
-        const feelsLikeMax = formatCelsius(daily.apparent_temperature_max[index]);
-        const feelsLikeMin = formatCelsius(daily.apparent_temperature_min[index]);
+        const max = toCelsius(daily.temperature_2m_max[index]);
+        const min = toCelsius(daily.temperature_2m_min[index]);
+        const feelsLikeMax = toCelsius(daily.apparent_temperature_max[index]);
+        const feelsLikeMin = toCelsius(daily.apparent_temperature_min[index]);
 
         return {
             dateTime: time,

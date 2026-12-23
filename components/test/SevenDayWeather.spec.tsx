@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import SevenDayWeather from '../SevenDayWeather';
 import { daily, formatLocal } from './fixtures';
+import { renderWithUnit } from './renderWithUnit';
 
 // Values for one label, one entry per day card, in display order.
 const valuesFor = (label: string) => screen.getAllByText(label).map((element) => element.nextElementSibling);
@@ -87,5 +88,30 @@ describe('SevenDayWeather', () => {
         expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Wednesday');
         expect(valuesFor('Sunrise')[0]).toHaveTextContent('07:13');
         expect(valuesFor('Sunset')[0]).toHaveTextContent('18:20');
+    });
+
+    describe('in Fahrenheit', () => {
+        it('should show the high and low of the day in Fahrenheit', () => {
+            renderWithUnit(<SevenDayWeather item={daily.slice(0, 1)} />, 'F');
+
+            expect(valuesFor('High')[0]).toHaveTextContent('82°F');
+            expect(valuesFor('Low')[0]).toHaveTextContent('81°F');
+        });
+
+        it('should show how it feels at each time of the day in Fahrenheit', () => {
+            renderWithUnit(<SevenDayWeather item={daily.slice(0, 1)} />, 'F');
+
+            expect(valuesFor('Feels like (morn)')[0]).toHaveTextContent('86°F');
+            expect(valuesFor('Feels like (day)')[0]).toHaveTextContent('86°F');
+            expect(valuesFor('Feels like (eve)')[0]).toHaveTextContent('88°F');
+            expect(valuesFor('Feels like (night)')[0]).toHaveTextContent('88°F');
+        });
+
+        it('should not change the units of anything but the temperature', () => {
+            renderWithUnit(<SevenDayWeather item={daily.slice(0, 1)} />, 'F');
+
+            expect(valuesFor('Wind speed')[0]).toHaveTextContent('ene 7 km/hr');
+            expect(valuesFor('Pressure')[0]).toHaveTextContent('1010 hPa');
+        });
     });
 });

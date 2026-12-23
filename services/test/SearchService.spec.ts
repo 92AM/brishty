@@ -58,7 +58,7 @@ describe('SearchService', () => {
     });
 
     it('should execute expanded map search', async () => {
-        executeExpandedMapSearch('London', '51.507222222', '-0.1275', '20', 'GB', 'true');
+        executeExpandedMapSearch('London', '51.507222222', '-0.1275', 20, 'GB', 'true');
 
         expect(windowLocationAssignMock).toHaveBeenCalledWith('/weather/map/London/51.507222222/-0.1275/20/GB/true');
         expect(fireGoogleAnalyticsEventMock).toHaveBeenCalledWith({
@@ -66,6 +66,27 @@ describe('SearchService', () => {
             category: 'navigated',
             label: 'Navigated to : /weather/map/London/51.507222222/-0.1275/20/GB/true',
             value: GA_EVENT_NAVIGATED_EXECUTED_EXPANDED_MAP_SEARCH_ID,
+        });
+    });
+
+    describe('the temperature in the address of the expanded map', () => {
+        it.each([
+            [27, '27'],
+            [-3, '-3'],
+            [0, '0'],
+            [11.6, '11.6'],
+        ])('should be the number in Celsius, %d', (temperature, expectedPart) => {
+            executeExpandedMapSearch('London', '51.5', '-0.1', temperature, 'GB', 'true');
+
+            expect(windowLocationAssignMock).toHaveBeenCalledWith(
+                `/weather/map/London/51.5/-0.1/${expectedPart}/GB/true`,
+            );
+        });
+
+        it.each([[null], [undefined]])('should say "unknown" when there is none (%s)', (temperature) => {
+            executeExpandedMapSearch('London', '51.5', '-0.1', temperature, 'GB', 'true');
+
+            expect(windowLocationAssignMock).toHaveBeenCalledWith('/weather/map/London/51.5/-0.1/unknown/GB/true');
         });
     });
 });
