@@ -47,7 +47,7 @@ describe('SvgFactory', () => {
     });
 
     describe('icon components', () => {
-        const icons: [string, (props: { viewBox: string; className: string }) => JSX.Element][] = [
+        const icons: [string, (props: { viewBox: string; className: string }) => React.JSX.Element][] = [
             ['CloseSvg', CloseSvg],
             ['LeftArrowSvg', LeftArrowSvg],
             ['SearchIconSvg', SearchIconSvg],

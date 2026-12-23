@@ -32,26 +32,8 @@ export const mapLoaderMock = {
     MapLoader: jest.fn(() => <div data-testid="map-loader" />),
 };
 
-/**
- * Renders a page. `Layout` renders a <body> element, so React warns that a <body> cannot be a child of the <div> that
- * Testing Library renders into. That is only a side effect of the test setup, so this one warning is dropped; every
- * other console error still shows up.
- */
-export const renderPage = (page: React.ReactElement): RenderResult => {
-    const originalConsoleError = console.error;
-    console.error = (message?: any, ...args: any[]) => {
-        const isBodyInsideDivWarning =
-            typeof message === 'string' && message.includes('validateDOMNesting') && args[0] === '<body>';
-        if (!isBodyInsideDivWarning) {
-            originalConsoleError(message, ...args);
-        }
-    };
-    try {
-        return render(page);
-    } finally {
-        console.error = originalConsoleError;
-    }
-};
+/** Renders a page. The one place the page specs render through, so shared set up for pages can go here. */
+export const renderPage = (page: React.ReactElement): RenderResult => render(page);
 
 export const getMetaContent = (name: string): string | null | undefined =>
     document.head.querySelector(`meta[name="${name}"]`)?.getAttribute('content');

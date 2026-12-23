@@ -13,7 +13,7 @@ describe('Icons page', () => {
         const { container, getByTestId } = renderPage(<Icons />);
 
         expect(document.title).toEqual('Brishty - search for weather');
-        expect(container.querySelector('body')).toHaveClass('bg-white');
+        expect(container.firstElementChild).toHaveClass('bg-white');
         expect(getByTestId('cookie-modal-loader')).toBeInTheDocument();
     });
 

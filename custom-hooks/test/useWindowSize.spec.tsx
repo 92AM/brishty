@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react-hooks';
+import { act, renderHook } from '@testing-library/react';
 import { getWindow } from '../../services/BrowserService';
 import { useWindowSize } from '../useWindowSize';
 

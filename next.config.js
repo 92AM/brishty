@@ -14,5 +14,4 @@ module.exports = {
         useTypeaheadLocationSearch: 'true',
         googleAnalyticsTrackingId: 'G-8K19NYL1FR',
     },
-    target: 'serverless',
 };
