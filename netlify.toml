@@ -1,10 +1,13 @@
-# Build settings, kept in the repo so they are reviewed and versioned. These match what was set in the Netlify UI.
+# Build settings, kept in the repo so they are reviewed and versioned. They take precedence over the Netlify UI.
 # API keys are NOT set here, add them under Site configuration > Environment variables (see .env.example).
 # The Node version comes from .nvmrc.
 
 [build]
   command = "npm ci && npm run build"
+  # The Next.js runtime (v5) needs this. The UI had "out", left over from static exports, which does not exist.
+  publish = ".next"
 
 # Next.js runtime: builds the pages and API routes into Netlify functions.
+# The version is the one installed in package.json (@netlify/plugin-nextjs).
 [[plugins]]
   package = "@netlify/plugin-nextjs"
