@@ -2,12 +2,10 @@ import Layout from '../components/Layout';
 import React, { useEffect } from 'react';
 import PageContentWrapper from '../components/PageContentWrapper';
 import SearchBox from '../components/SearchBox';
-import { Coordinate, LocationCurrentWeather, MainLocationForMap, News } from '../interfaces';
+import { Coordinate, LocationCurrentWeather, MainLocationForMap } from '../interfaces';
 import TopLocationsWeatherPreviewsCarousel from '../components/TopLocationsWeatherPreviewsCarousel';
 import { MapLoader } from '../components/MapLoader';
 import { setPageModel } from '../services/PageModelService';
-import { getWorldNews } from '../services/WorldNewsService';
-import WorldNews from '../components/WorldNews';
 import { HOME_PAGE_STATIC_MAP_PROPS } from '../utility/StaticMapPropsFactory';
 import {
     EUROPEAN_TOP_SEARCH_LOCATIONS,
@@ -17,11 +15,11 @@ import {
 import { getCurrentWeatherOfLocations } from '../services/WeatherDetailsService';
 import { CookieModalLoader } from '../components/CookieModalLoader';
 
+// Each region loads on its own, so any of them can be missing when it could not be loaded.
 type IndexPageProps = {
-    ukTopLocationsWeathers: LocationCurrentWeather[];
-    europeTopLocationsWeathers: LocationCurrentWeather[];
-    worldTopLocationWeathers: LocationCurrentWeather[];
-    worldNews: News[];
+    ukTopLocationsWeathers?: LocationCurrentWeather[];
+    europeTopLocationsWeathers?: LocationCurrentWeather[];
+    worldTopLocationWeathers?: LocationCurrentWeather[];
 };
 
 const HomePageWeatherMap = () => {
@@ -46,10 +44,9 @@ const IndexPage = ({
     ukTopLocationsWeathers,
     europeTopLocationsWeathers,
     worldTopLocationWeathers,
-    worldNews,
 }: IndexPageProps) => {
     useEffect(() => {
-        setPageModel([ukTopLocationsWeathers, europeTopLocationsWeathers, worldTopLocationWeathers, worldNews]);
+        setPageModel([ukTopLocationsWeathers, europeTopLocationsWeathers, worldTopLocationWeathers]);
     }, []);
 
     return (
@@ -69,7 +66,6 @@ const IndexPage = ({
                 {worldTopLocationWeathers && (
                     <TopLocationsWeatherPreviewsCarousel items={worldTopLocationWeathers} mainLocation={'World'} />
                 )}
-                {worldNews && <WorldNews items={worldNews} />}
             </PageContentWrapper>
             <CookieModalLoader />
         </Layout>
@@ -77,18 +73,25 @@ const IndexPage = ({
 };
 
 IndexPage.getInitialProps = async () => {
-    try {
-        return {
-            ukTopLocationsWeathers: await getCurrentWeatherOfLocations(UK_TOP_SEARCH_LOCATIONS),
-            europeTopLocationsWeathers: await getCurrentWeatherOfLocations(EUROPEAN_TOP_SEARCH_LOCATIONS),
-            worldTopLocationWeathers: await getCurrentWeatherOfLocations(REST_OF_WORLD_TOP_SEARCH_LOCATIONS),
-            worldNews: await getWorldNews(),
-        };
-    } catch (err) {
+    // Each region is loaded on its own, so one that fails (e.g. a rate limit) does not hide the others.
+    const [uk, europe, world] = await Promise.allSettled([
+        getCurrentWeatherOfLocations(UK_TOP_SEARCH_LOCATIONS),
+        getCurrentWeatherOfLocations(EUROPEAN_TOP_SEARCH_LOCATIONS),
+        getCurrentWeatherOfLocations(REST_OF_WORLD_TOP_SEARCH_LOCATIONS),
+    ]);
+    const valueOf = (result: PromiseSettledResult<LocationCurrentWeather[]>) =>
+        result.status === 'fulfilled' ? result.value : undefined;
+
+    if ([uk, europe, world].every((result) => result.status === 'rejected')) {
         return {
             notFound: true,
         };
     }
+    return {
+        ukTopLocationsWeathers: valueOf(uk),
+        europeTopLocationsWeathers: valueOf(europe),
+        worldTopLocationWeathers: valueOf(world),
+    };
 };
 
 export default IndexPage;

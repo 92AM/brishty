@@ -12,7 +12,7 @@ https://www.brishty.net
 
 Keys are read from environment variables, not committed. Copy `.env.example` to `.env.local` and fill it in. On Netlify set the same names under Site configuration > Environment variables (scope: all, so both the build and the running functions can read them). Open-Meteo needs no key.
 
-* Server-only (never sent to the browser): `openWeatherMapApiKey`, `geoDbCitiesApiKey`, `nyTimesApiKey`
+* Server-only (never sent to the browser): `openWeatherMapApiKey`, `geoDbCitiesApiKey`
 * Public (baked into the browser JavaScript, so restrict them to brishty.net with the provider): `openWeatherMapApiKeyForMap` (map tiles), `geoApiFyApiKey` (location autocomplete)
 
 `openWeatherMapApiKeyForMap` should be a separate OpenWeather key used only for the map tiles, so tile traffic doesn't use up the rate limit of the key used for weather lookups.
@@ -45,6 +45,5 @@ Fixing lint issues : `npm run lint:fix`
 * OpenWeather (current weather and coordinates lookup by city name, map tiles) : https://openweathermap.org/api
 * GeoDB Cities (nearby locations) : https://rapidapi.com/wirefreethought/api/geodb-cities
 * Geoapify Autocomplete : https://www.geoapify.com/address-autocomplete
-* NY Times Top Stories : https://developer.nytimes.com/docs/top-stories-product/1/overview
 
 Weather icons are still OpenWeather's icon set; Open-Meteo's WMO weather codes are translated to those icon codes in `services/OpenMeteoWeatherDetailsService.ts`.

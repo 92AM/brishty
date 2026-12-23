@@ -2,7 +2,6 @@ import React from 'react';
 import userEvent from '@testing-library/user-event';
 import IndexPage from '../../pages/index';
 import { getCurrentWeatherOfLocations } from '../../services/WeatherDetailsService';
-import { getWorldNews } from '../../services/WorldNewsService';
 import { validateAndExecuteSearch } from '../../services/SearchService';
 import { MapLoader } from '../../components/MapLoader';
 import {
@@ -11,19 +10,17 @@ import {
     UK_TOP_SEARCH_LOCATIONS,
 } from '../../utility/StaticLocationsFactory';
 import { HOME_PAGE_STATIC_MAP_PROPS } from '../../utility/StaticMapPropsFactory';
-import { LONDON_CURRENT_WEATHER, PARIS_CURRENT_WEATHER, TOKYO_CURRENT_WEATHER, WORLD_NEWS } from './fixtures';
+import { LONDON_CURRENT_WEATHER, PARIS_CURRENT_WEATHER, TOKYO_CURRENT_WEATHER } from './fixtures';
 import { getLastProps, renderPage } from './helpers';
 
 jest.mock('next/head', () => jest.requireActual('./helpers').nextHeadMock);
 jest.mock('../../components/CookieModalLoader', () => jest.requireActual('./helpers').cookieModalLoaderMock);
 jest.mock('../../components/MapLoader', () => jest.requireActual('./helpers').mapLoaderMock);
 jest.mock('../../services/WeatherDetailsService');
-jest.mock('../../services/WorldNewsService');
 jest.mock('../../services/SearchService');
 jest.mock('react-bootstrap-typeahead/css/Typeahead.css', () => ({}));
 
 const getCurrentWeatherOfLocationsMock = getCurrentWeatherOfLocations as jest.Mock;
-const getWorldNewsMock = getWorldNews as jest.Mock;
 const validateAndExecuteSearchMock = validateAndExecuteSearch as jest.Mock;
 const mapLoaderMock = MapLoader as unknown as jest.Mock;
 
@@ -35,7 +32,6 @@ const pageProps = {
     ukTopLocationsWeathers: UK_WEATHER,
     europeTopLocationsWeathers: EUROPE_WEATHER,
     worldTopLocationWeathers: WORLD_WEATHER,
-    worldNews: WORLD_NEWS,
 };
 
 describe('Index page', () => {
@@ -52,23 +48,20 @@ describe('Index page', () => {
                 if (locations === REST_OF_WORLD_TOP_SEARCH_LOCATIONS) return WORLD_WEATHER;
                 throw new Error(`unexpected locations ${locations}`);
             });
-            getWorldNewsMock.mockResolvedValue(WORLD_NEWS);
         });
 
-        it('should load the weather of the top UK, European and rest of the world locations and the world news', async () => {
+        it('should load the weather of the top UK, European and rest of the world locations', async () => {
             const props = await IndexPage.getInitialProps();
 
             expect(props).toEqual({
                 ukTopLocationsWeathers: UK_WEATHER,
                 europeTopLocationsWeathers: EUROPE_WEATHER,
                 worldTopLocationWeathers: WORLD_WEATHER,
-                worldNews: WORLD_NEWS,
             });
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledTimes(3);
-            expect(getWorldNewsMock).toHaveBeenCalledTimes(1);
         });
 
-        it('should return notFound when the weather of a region cannot be loaded', async () => {
+        it('should return notFound when the weather of every region cannot be loaded', async () => {
             getCurrentWeatherOfLocationsMock.mockRejectedValue(new Error('OpenWeatherMap is down'));
 
             const props = await IndexPage.getInitialProps();
@@ -76,12 +69,20 @@ describe('Index page', () => {
             expect(props).toEqual({ notFound: true });
         });
 
-        it('should return notFound when the world news cannot be loaded', async () => {
-            getWorldNewsMock.mockRejectedValue(new Error('NY Times is down'));
+        it('should still show the other regions when the weather of one region cannot be loaded', async () => {
+            getCurrentWeatherOfLocationsMock.mockImplementation(async (locations: string[]) => {
+                if (locations === UK_TOP_SEARCH_LOCATIONS) return UK_WEATHER;
+                if (locations === EUROPEAN_TOP_SEARCH_LOCATIONS) throw new Error('GeoDB rate limit');
+                return WORLD_WEATHER;
+            });
 
             const props = await IndexPage.getInitialProps();
 
-            expect(props).toEqual({ notFound: true });
+            expect(props).toEqual({
+                ukTopLocationsWeathers: UK_WEATHER,
+                europeTopLocationsWeathers: undefined,
+                worldTopLocationWeathers: WORLD_WEATHER,
+            });
         });
     });
 
@@ -142,17 +143,16 @@ describe('Index page', () => {
             expect(getAllByText('View More')).toHaveLength(3);
         });
 
-        it('should show the world news', () => {
-            const { getByText } = renderPage(<IndexPage {...pageProps} />);
+        it('should not show any news, this is a weather site', () => {
+            const { queryByText } = renderPage(<IndexPage {...pageProps} />);
 
-            expect(getByText('World News')).toBeInTheDocument();
-            WORLD_NEWS.forEach((news) => expect(getByText(news.title)).toBeInTheDocument());
+            expect(queryByText('World News')).not.toBeInTheDocument();
         });
 
         it('should keep the page model for the page, in the browser', () => {
             renderPage(<IndexPage {...pageProps} />);
 
-            expect((window as any).PAGE_MODEL).toEqual([UK_WEATHER, EUROPE_WEATHER, WORLD_WEATHER, WORLD_NEWS]);
+            expect((window as any).PAGE_MODEL).toEqual([UK_WEATHER, EUROPE_WEATHER, WORLD_WEATHER]);
         });
 
         it('should still show the search and the map when the data could not be loaded', () => {
@@ -165,7 +165,6 @@ describe('Index page', () => {
             expect(queryByText('Top UK forecasts')).not.toBeInTheDocument();
             expect(queryByText('Top Europe forecasts')).not.toBeInTheDocument();
             expect(queryByText('Rest of the World forecasts')).not.toBeInTheDocument();
-            expect(queryByText('World News')).not.toBeInTheDocument();
         });
     });
 });
