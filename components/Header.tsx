@@ -109,10 +109,7 @@ const Header = () => {
                                 loading={'lazy'}
                             />
                         </a>
-                        <a
-                            className="pl-7 text-white text-base no-underline hover:underline font-extrabold text-xl"
-                            href="/"
-                        >
+                        <a className="pl-7 text-white no-underline hover:underline font-extrabold text-xl" href="/">
                             Brishty
                         </a>
                         <SearchControlButton />

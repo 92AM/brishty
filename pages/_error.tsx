@@ -32,7 +32,7 @@ function Error(props: { statusCode: any }) {
                                 <div className="flex space-x-2">
                                     <HomeSvg viewBox={'0 0 24 24'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                                     <div className="flex-1">
-                                        <p className="pt-1 text-lg text-gray-700 text-base">Back to home</p>
+                                        <p className="pt-1 text-lg text-gray-700">Back to home</p>
                                     </div>
                                     <div className="flex-2 float-right">
                                         <RightChevronSvg
@@ -50,7 +50,7 @@ function Error(props: { statusCode: any }) {
                                 <div className="flex space-x-2">
                                     <AboutSvg viewBox={'0 0 24 24'} className={'flex-none mx-4 h-7 w-7 mt-1'} />
                                     <div className="flex-1">
-                                        <p className="pt-1 text-lg text-gray-700 text-base">About us</p>
+                                        <p className="pt-1 text-lg text-gray-700">About us</p>
                                     </div>
                                     <div className="flex-2 float-right">
                                         <RightChevronSvg

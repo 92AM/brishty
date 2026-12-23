@@ -41,7 +41,7 @@ const TopLocationsWeatherPreviewsCarousel = ({ items, mainLocation }: TopLocatio
                             loading={'lazy'}
                         />
                         <div className="flex-1 float-right">
-                            <p className="pt-1 text-2xl text-gray-700 text-base">{locationWeather.temperature}C</p>
+                            <p className="pt-1 text-2xl text-gray-700">{locationWeather.temperature}C</p>
                             <p className="text-gray-700 text-sm font-medium">
                                 Feels like : {locationWeather.feelsLike}C
                             </p>
