@@ -1,4 +1,5 @@
 import React from 'react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Weather, { getStaticPaths, getStaticProps } from '../../../pages/weather/[locationname]';
 import { getWeatherDetailsByLocationName } from '../../../services/WeatherDetailsService';
@@ -7,6 +8,8 @@ import { MapLoader } from '../../../components/MapLoader';
 import { WEATHER_DETAILS_PAGE_STATIC_MAP_PROPS } from '../../../utility/StaticMapPropsFactory';
 import { LONDON_WEATHER_DETAILS, LONDON_WEATHER_DETAILS_WITHOUT_NEARBY_LOCATIONS } from '../fixtures';
 import { getLastProps, getMetaContent, renderPage } from '../helpers';
+import { UnitsContextProvider } from '../../../contexts/UnitsContext';
+import { TEMPERATURE_UNIT_STORAGE_KEY } from '../../../utility/constants';
 
 jest.mock('next/head', () => jest.requireActual('../helpers').nextHeadMock);
 jest.mock('../../../components/CookieModalLoader', () => jest.requireActual('../helpers').cookieModalLoaderMock);
@@ -128,7 +131,7 @@ describe('Weather by location name page', () => {
                 mainLocationForMap: {
                     coordinate: { latitude: '51.5085', longitude: '-0.1257' },
                     locationName: 'London',
-                    temperature: '27°',
+                    temperature: 27,
                     countryCode: 'GB',
                 },
                 nearbyLocationsForMap: [
@@ -171,6 +174,79 @@ describe('Weather by location name page', () => {
             renderPage(<Weather weatherDetails={LONDON_WEATHER_DETAILS} />);
 
             expect((window as any).PAGE_MODEL).toBe(LONDON_WEATHER_DETAILS);
+        });
+    });
+
+    describe('temperature unit', () => {
+        const temperaturesIn = (unit: 'C' | 'F') =>
+            document.body.textContent?.match(new RegExp(`\\d°${unit}`, 'g')) ?? [];
+
+        beforeEach(() => {
+            window.localStorage.clear();
+            jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-GB');
+        });
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+            window.localStorage.clear();
+        });
+
+        const renderInUnitsContext = () =>
+            render(
+                <UnitsContextProvider>
+                    <Weather weatherDetails={LONDON_WEATHER_DETAILS} />
+                </UnitsContextProvider>,
+            );
+
+        it('should show every temperature in Celsius until the visitor chooses otherwise', () => {
+            renderInUnitsContext();
+
+            expect(screen.getByRole('heading', { level: 1, name: '27°' })).toBeInTheDocument();
+            expect(temperaturesIn('C').length).toBeGreaterThan(20);
+            expect(temperaturesIn('F')).toEqual([]);
+        });
+
+        it('should show every temperature on the page in Fahrenheit when the visitor chose it before', () => {
+            window.localStorage.setItem(TEMPERATURE_UNIT_STORAGE_KEY, 'F');
+
+            renderInUnitsContext();
+
+            expect(screen.getByRole('heading', { level: 1, name: '81°' })).toBeInTheDocument();
+            expect(screen.getByText('High : 82°F')).toBeInTheDocument();
+            expect(screen.getByText('Low : 81°F')).toBeInTheDocument();
+            expect(
+                screen.getByText(/Expect broken clouds today, currently the temperature in London is 81°F/),
+            ).toBeInTheDocument();
+            expect(temperaturesIn('F').length).toBeGreaterThan(20);
+            expect(temperaturesIn('C')).toEqual([]);
+        });
+
+        it('should change every temperature on the page with the switch in the header, without loading anything again', () => {
+            renderInUnitsContext();
+            const temperaturesBefore = temperaturesIn('C').length;
+
+            userEvent.click(screen.getByRole('radio', { name: '°F' }));
+
+            expect(screen.getByRole('heading', { level: 1, name: '81°' })).toBeInTheDocument();
+            expect(temperaturesIn('F')).toHaveLength(temperaturesBefore);
+            expect(temperaturesIn('C')).toEqual([]);
+            expect(window.localStorage.getItem(TEMPERATURE_UNIT_STORAGE_KEY)).toEqual('F');
+
+            userEvent.click(screen.getByRole('radio', { name: '°C' }));
+
+            expect(screen.getByRole('heading', { level: 1, name: '27°' })).toBeInTheDocument();
+            expect(temperaturesIn('C')).toHaveLength(temperaturesBefore);
+            expect(temperaturesIn('F')).toEqual([]);
+            expect(getWeatherDetailsByLocationNameMock).not.toHaveBeenCalled();
+        });
+
+        it('should not change the units of the other measurements', () => {
+            window.localStorage.setItem(TEMPERATURE_UNIT_STORAGE_KEY, 'F');
+
+            renderInUnitsContext();
+
+            expect(document.body.textContent).toContain('1009 hPa');
+            expect(document.body.textContent).toContain('e 4 km/hr');
         });
     });
 });

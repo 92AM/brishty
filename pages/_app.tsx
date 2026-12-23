@@ -4,6 +4,7 @@ import React, { FC, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import * as gtag from '../lib/gtag';
 import { CookieContextProvider } from '../contexts/CookieContext';
+import { UnitsContextProvider } from '../contexts/UnitsContext';
 
 function App(props: { Component: FC; pageProps: any }) {
     const { Component, pageProps } = props;
@@ -17,7 +18,9 @@ function App(props: { Component: FC; pageProps: any }) {
 
     return (
         <CookieContextProvider>
-            <Component {...pageProps} />
+            <UnitsContextProvider>
+                <Component {...pageProps} />
+            </UnitsContextProvider>
         </CookieContextProvider>
     );
 }

@@ -7,6 +7,9 @@ import { executeExpandedMapSearch, searchWeatherByGeoLocation } from '../../serv
 import { openWeatherMapApiKeyForMap } from '../../services/ApplicationEnvironmentConfigService';
 import { getMainLocationPinSvgIcon, getNearbyLocationPinSvgIcon } from '../SvgFactory';
 import { mainLocationForMap, mapProps, nearbyLocationsForMap } from './fixtures';
+import { renderWithUnit } from './renderWithUnit';
+import TemperatureUnitSwitch from '../TemperatureUnitSwitch';
+import { UnitsContextProvider } from '../../contexts/UnitsContext';
 
 /*
  * This spec runs the real react-leaflet and leaflet in jsdom, so what is asserted is the map a user would get:
@@ -249,14 +252,7 @@ describe('Map', () => {
             fireEvent.click(screen.getByRole('button', { name: 'Expand Map' }));
 
             expect(executeExpandedMapSearchMock).toHaveBeenCalledTimes(1);
-            expect(executeExpandedMapSearchMock).toHaveBeenCalledWith(
-                'London',
-                '51.5085',
-                '-0.1257',
-                '10°',
-                'GB',
-                'true',
-            );
+            expect(executeExpandedMapSearchMock).toHaveBeenCalledWith('London', '51.5085', '-0.1257', 10, 'GB', 'true');
         });
 
         it('should open the map page when the basic "Expand Map" is clicked', () => {
@@ -311,7 +307,8 @@ describe('Map', () => {
         });
 
         it.each([
-            ['temperature', { ...mainLocationForMap, temperature: '' }],
+            ['temperature', { ...mainLocationForMap, temperature: undefined }],
+            ['temperature (null)', { ...mainLocationForMap, temperature: null }],
             ['name', { ...mainLocationForMap, locationName: '' }],
         ])('should not show a popup when the location has no %s', (_missing, location) => {
             const { container } = renderMap({
@@ -387,6 +384,83 @@ describe('Map', () => {
             fireEvent.click(nearbyMarkerIcons(container)[0]);
 
             expect(popupText(container)).toEqual('');
+        });
+    });
+
+    describe('temperatures', () => {
+        const markerMapProps = { ...mapProps, displayMarker: true };
+
+        const renderMapWithUnit = (unit: 'C' | 'F', props: Partial<MapComponentProps> = {}) =>
+            renderWithUnit(
+                <MapComponent mainLocationForMap={mainLocationForMap} mapProps={markerMapProps} {...props} />,
+                unit,
+            );
+
+        it('should show the temperature of the location in the popup in Fahrenheit when the visitor chose it', () => {
+            const { container } = renderMapWithUnit('F');
+
+            fireEvent.click(mainMarkerIcons(container)[0]);
+
+            expect(screen.getByText('Temperature : 50°')).toBeInTheDocument();
+        });
+
+        it.each([
+            ['C', 'Temperature : 0°'],
+            ['F', 'Temperature : 32°'],
+        ] as const)('should show a temperature of 0°C in the popup in %s', (unit, expected) => {
+            const { container } = renderMapWithUnit(unit, {
+                mainLocationForMap: { ...mainLocationForMap, temperature: 0 },
+            });
+
+            fireEvent.click(mainMarkerIcons(container)[0]);
+
+            expect(screen.getByText(expected)).toBeInTheDocument();
+        });
+
+        it('should show the temperature scale of the legend in Fahrenheit when the visitor chose it', () => {
+            renderMapWithUnit('F');
+
+            expect(screen.getByText('Temperature, °F')).toBeInTheDocument();
+        });
+
+        it('should always send the temperature in Celsius when the expanded map is opened', () => {
+            renderMapWithUnit('F', {
+                mapProps: { ...markerMapProps, displayDetailedWeatherExpandMapController: true },
+            });
+
+            fireEvent.click(screen.getByRole('button', { name: 'Expand Map' }));
+
+            expect(executeExpandedMapSearchMock).toHaveBeenCalledWith('London', '51.5085', '-0.1257', 10, 'GB', 'true');
+        });
+
+        it('should change the temperatures when the unit is switched, without loading the map again', () => {
+            jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-GB');
+            const { container } = render(
+                <UnitsContextProvider>
+                    <TemperatureUnitSwitch />
+                    <MapComponent
+                        mainLocationForMap={mainLocationForMap}
+                        mapProps={{ ...markerMapProps, temperatureChecked: true }}
+                        nearbyLocationsForMap={nearbyLocationsForMap}
+                    />
+                </UnitsContextProvider>,
+            );
+            fireEvent.click(mainMarkerIcons(container)[0]);
+            expect(screen.getByText('Temperature : 10°')).toBeInTheDocument();
+            expect(screen.getByText('Temperature, °C')).toBeInTheDocument();
+            const tilesBefore = Array.from(container.querySelectorAll('img.leaflet-tile'));
+            const mainMarkerBefore = mainMarkerIcons(container)[0];
+            expect(tilesBefore.length).toBeGreaterThan(1);
+
+            fireEvent.click(screen.getByRole('radio', { name: '°F' }));
+
+            expect(screen.getByText('Temperature : 50°')).toBeInTheDocument();
+            expect(screen.getByText('Temperature, °F')).toBeInTheDocument();
+            const tilesAfter = Array.from(container.querySelectorAll('img.leaflet-tile'));
+            expect(tilesAfter).toHaveLength(tilesBefore.length);
+            tilesBefore.forEach((tile, index) => expect(tilesAfter[index]).toBe(tile));
+            expect(mainMarkerIcons(container)[0]).toBe(mainMarkerBefore);
+            expect(popupText(container)).toContain('London');
         });
     });
 });

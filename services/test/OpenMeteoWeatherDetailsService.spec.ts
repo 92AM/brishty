@@ -31,14 +31,14 @@ describe('OpenMeteoWeatherDetailsService', () => {
     describe('mapToCurrentWeatherOpenMeteo', () => {
         it('maps into the shape the UI already consumes', () => {
             expect(mapToCurrentWeatherOpenMeteo(OPEN_METEO_RESPONSE_MOCK)).toEqual({
-                currentTemp: '12°',
-                maxTemp: '12°',
-                minTemp: '6°',
+                currentTemp: 11.6,
+                maxTemp: 12.4,
+                minTemp: 6.2,
                 weather: { main: 'Rain', description: 'light rain', icon: '10n' },
                 dateTime: NOW,
                 sunrise: 1700030000,
                 sunset: 1700060000,
-                feelsLike: '9°',
+                feelsLike: 9.4,
                 pressure: 1012.3,
                 humidity: 81,
                 uvIndex: 1.5,
@@ -57,7 +57,7 @@ describe('OpenMeteoWeatherDetailsService', () => {
             expect(result.map((h) => h.dateTime)).toEqual([NOW + 1800, NOW + 5400, NOW + 9000]);
             expect(result[0]).toEqual({
                 dateTime: NOW + 1800,
-                temperature: '10°',
+                temperature: 10.4,
                 weather: { main: 'Clouds', description: 'partly cloudy', icon: '03n' },
                 probabilityOfPrecipitation: 0.2,
             });
@@ -65,7 +65,7 @@ describe('OpenMeteoWeatherDetailsService', () => {
     });
 
     describe('mapToDailyWeatherOpenMeteo', () => {
-        it('maps each day with rounded temperatures and a 0-1 precipitation fraction', () => {
+        it('maps each day with its exact Celsius temperatures and a 0-1 precipitation fraction', () => {
             const result = mapToDailyWeatherOpenMeteo(OPEN_METEO_RESPONSE_MOCK);
 
             expect(result).toHaveLength(2);
@@ -73,8 +73,8 @@ describe('OpenMeteoWeatherDetailsService', () => {
                 dateTime: 1700000000,
                 sunrise: 1700030000,
                 sunset: 1700060000,
-                temperature: { min: '6°', max: '12°' },
-                feelsLike: { day: '10°', night: '4°' },
+                temperature: { min: 6.2, max: 12.4 },
+                feelsLike: { day: 10.2, night: 4.1 },
                 weather: { main: 'Rain', description: 'moderate rain', icon: '10d' },
                 probabilityOfPrecipitation: 0.55,
                 uvIndex: 1.5,
@@ -84,6 +84,43 @@ describe('OpenMeteoWeatherDetailsService', () => {
                 pressure: 1010.4,
                 humidity: 85,
             });
+        });
+    });
+
+    describe('a temperature that Open-Meteo leaves out', () => {
+        const withMissingTemperatures = {
+            ...OPEN_METEO_RESPONSE_MOCK,
+            current: { ...OPEN_METEO_RESPONSE_MOCK.current, temperature_2m: null, apparent_temperature: undefined },
+            hourly: { ...OPEN_METEO_RESPONSE_MOCK.hourly, temperature_2m: [8, 9, null, 11.5, 12] },
+            daily: {
+                ...OPEN_METEO_RESPONSE_MOCK.daily,
+                temperature_2m_max: [null, 13.5],
+                apparent_temperature_min: ['', 5.5],
+            },
+        };
+
+        it('should be null, and not NaN', () => {
+            const current = mapToCurrentWeatherOpenMeteo(withMissingTemperatures);
+            const [firstHour] = mapToHourlyWeatherOpenMeteo(withMissingTemperatures);
+            const [firstDay] = mapToDailyWeatherOpenMeteo(withMissingTemperatures);
+
+            expect(current.currentTemp).toBeNull();
+            expect(current.feelsLike).toBeNull();
+            expect(current.maxTemp).toBeNull();
+            expect(current.minTemp).toEqual(6.2);
+            expect(firstHour.temperature).toBeNull();
+            expect(firstDay.temperature).toMatchObject({ max: null, day: null, min: 6.2 });
+            expect(firstDay.feelsLike).toMatchObject({ day: 10.2, night: null });
+        });
+
+        it('should still be something Next.js can send to the browser as JSON', () => {
+            const weather = {
+                current: mapToCurrentWeatherOpenMeteo(withMissingTemperatures),
+                hourly: mapToHourlyWeatherOpenMeteo(withMissingTemperatures),
+                daily: mapToDailyWeatherOpenMeteo(withMissingTemperatures),
+            };
+
+            expect(JSON.parse(JSON.stringify(weather))).toEqual(weather);
         });
     });
 });

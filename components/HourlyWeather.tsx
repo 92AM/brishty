@@ -3,6 +3,8 @@ import { Hour } from '../interfaces';
 import { CloseSvg } from './SvgFactory';
 import { fireGoogleAnalyticsEvent, getFormattedDateTime } from '../utility/BrishtyUtility';
 import { GA_EVENT_INTERACTION_DISPLAY_HOURLY_WEATHER_MODAL_ID } from '../utility/constants';
+import { useTemperatureUnit } from '../contexts/UnitsContext';
+import { formatTemperature } from '../utility/TemperatureUtility';
 
 type HourlyWeatherProps = {
     item: Hour[];
@@ -11,6 +13,7 @@ type HourlyWeatherProps = {
 };
 
 const HourlyWeather = ({ item: hourly, timeZone }: HourlyWeatherProps) => {
+    const { unit } = useTemperatureUnit();
     const [showModal, setShowModal] = useState(false);
     const [hourToRenderOnModal, setHourToRenderOnModal] = useState<Hour | undefined>(undefined);
     const [displayableTime, setDisplayableTime] = useState<string | undefined>(undefined);
@@ -52,7 +55,9 @@ const HourlyWeather = ({ item: hourly, timeZone }: HourlyWeatherProps) => {
                             alt={hour.weather.description}
                             loading={'lazy'}
                         />
-                        <h1 className="text-xl md:text-2xl pb-8 md:pb-10 text-center">{`${hour.temperature}C`}</h1>
+                        <h1 className="text-xl md:text-2xl pb-8 md:pb-10 text-center">
+                            {formatTemperature(hour.temperature, unit)}
+                        </h1>
                     </div>
                 </button>,
             );

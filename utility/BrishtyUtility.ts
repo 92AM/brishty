@@ -1,10 +1,15 @@
 import querystring from 'querystring';
-import { GoogleAnalyticsEvent } from '../interfaces';
+import { Celsius, GoogleAnalyticsEvent } from '../interfaces';
 import moment from 'moment';
 import * as gtag from '../lib/gtag';
 
-export const convertKelvinToCelsius = (kelvin: number): string => {
-    return `${Math.round(kelvin - 273.15)}°`;
+// Keeps two decimals (so 285.45 K is 12.3 and not 12.299999999999955). The temperature is rounded to a whole degree
+// only when it is shown, in whatever unit the visitor picked.
+export const convertKelvinToCelsius = (kelvin: number): Celsius => {
+    if (typeof kelvin !== 'number' || !Number.isFinite(kelvin)) {
+        return null;
+    }
+    return Math.round((kelvin - 273.15) * 100) / 100;
 };
 
 // How many minutes the given time zone is ahead of UTC at this exact moment (so daylight saving is respected).

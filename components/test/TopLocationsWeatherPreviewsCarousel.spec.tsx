@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import TopLocationsWeatherPreviewsCarousel from '../TopLocationsWeatherPreviewsCarousel';
 import { getWindow } from '../../services/BrowserService';
 import { locationCurrentWeather, secondLocationCurrentWeather } from './fixtures';
+import { renderWithUnit } from './renderWithUnit';
 
 jest.mock('../../services/BrowserService');
 
@@ -103,6 +104,24 @@ describe('TopLocationsWeatherPreviewsCarousel', () => {
             render(<TopLocationsWeatherPreviewsCarousel items={[locationCurrentWeather]} mainLocation={'UK'} />);
 
             expect(windowLocationAssignMock).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('in Fahrenheit', () => {
+        it('should show the temperatures of the location cards in Fahrenheit', () => {
+            renderWithUnit(
+                <TopLocationsWeatherPreviewsCarousel
+                    items={[locationCurrentWeather, secondLocationCurrentWeather]}
+                    mainLocation={'UK'}
+                />,
+                'F',
+            );
+
+            expect(screen.getByText('50°F')).toBeInTheDocument();
+            expect(screen.getByText('Feels like : 49°F')).toBeInTheDocument();
+            expect(screen.getByText('57°F')).toBeInTheDocument();
+            expect(screen.getByText('Feels like : 54°F')).toBeInTheDocument();
+            expect(screen.queryByText('10°C')).not.toBeInTheDocument();
         });
     });
 });

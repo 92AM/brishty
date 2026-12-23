@@ -1,4 +1,5 @@
 import { getWindow } from './BrowserService';
+import { Celsius } from '../interfaces';
 import { fireGoogleAnalyticsEvent } from '../utility/BrishtyUtility';
 import {
     GA_EVENT_NAVIGATED_EXECUTED_EXPANDED_MAP_SEARCH_ID,
@@ -51,18 +52,20 @@ export const executeExpandedMapSearch: (
     locationName: string | undefined,
     latitude: string | undefined,
     longitude: string | undefined,
-    temperature: string | undefined,
+    temperature: Celsius | undefined,
     countryCode: string | undefined,
     shouldLoadDetailsPageWeather: string | undefined,
 ) => void = (
     locationName: string | undefined,
     latitude: string | undefined,
     longitude: string | undefined,
-    temperature: string | undefined,
+    temperature: Celsius | undefined,
     countryCode: string | undefined,
     shouldLoadDetailsPageWeather: string | undefined,
 ) => {
     const windowLocation = getWindow().location;
+    // The temperature in the address is a number in Celsius, e.g. /weather/map/London/51.5/-0.1/12/GB/true. The map page
+    // also still understands the older addresses that had "12°" there.
     const url =
         '/weather/map/' +
         locationName +
@@ -71,7 +74,7 @@ export const executeExpandedMapSearch: (
         '/' +
         longitude +
         '/' +
-        temperature +
+        (temperature ?? 'unknown') +
         '/' +
         countryCode +
         '/' +

@@ -63,7 +63,7 @@ describe('WeatherDetailsService', () => {
             countryCode: 'GB',
             nearbyLocations: nearbyLocationsExcludingSourceMock,
         });
-        expect(result.current.currentTemp).toBe('12°');
+        expect(result.current.currentTemp).toBe(11.6);
         expect(result.hourly).toHaveLength(3);
         expect(result.daily).toHaveLength(2);
     });

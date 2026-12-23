@@ -1,11 +1,12 @@
 import React, { FC } from 'react';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/router';
-import { render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import App from '../../pages/_app';
 import * as gtag from '../../lib/gtag';
 import { useCookieContext } from '../../contexts/CookieContext';
-import { COOKIE_CONSENT_NAME } from '../../utility/constants';
+import { useTemperatureUnit } from '../../contexts/UnitsContext';
+import { COOKIE_CONSENT_NAME, TEMPERATURE_UNIT_STORAGE_KEY } from '../../utility/constants';
 
 // Next.js turns these stylesheets into <link> tags at build time. Jest cannot read CSS.
 jest.mock('../../styles/globals.css', () => ({}));
@@ -28,6 +29,18 @@ const SamplePageWithGreeting = ({ greeting }: { greeting?: string }) => {
 
 // App takes any page component, whatever props it needs
 const SamplePage = SamplePageWithGreeting as FC;
+
+const SamplePageWithTemperature = () => {
+    const { unit, setUnit } = useTemperatureUnit();
+    return (
+        <>
+            <p>{`temperature unit: ${unit}`}</p>
+            <button onClick={() => setUnit('F')}>use Fahrenheit</button>
+        </>
+    );
+};
+
+const TemperaturePage = SamplePageWithTemperature as FC;
 
 describe('App', () => {
     const routerEvents = { on: jest.fn(), off: jest.fn() };
@@ -93,6 +106,41 @@ describe('App', () => {
 
             expect(getByText('cookie modal requested: false')).toBeInTheDocument();
             expect(Cookies.get(COOKIE_CONSENT_NAME)).toEqual('true');
+        });
+    });
+
+    describe('temperature unit', () => {
+        beforeEach(() => {
+            window.localStorage.clear();
+            jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-GB');
+        });
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+            window.localStorage.clear();
+        });
+
+        it('should give the page Celsius when the visitor has not chosen a unit', () => {
+            const { getByText } = render(<App Component={TemperaturePage} pageProps={{}} />);
+
+            expect(getByText('temperature unit: C')).toBeInTheDocument();
+        });
+
+        it('should give the page the unit the visitor chose before', () => {
+            window.localStorage.setItem(TEMPERATURE_UNIT_STORAGE_KEY, 'F');
+
+            const { getByText } = render(<App Component={TemperaturePage} pageProps={{}} />);
+
+            expect(getByText('temperature unit: F')).toBeInTheDocument();
+        });
+
+        it('should let the page change the unit, and remember it', () => {
+            const { getByText } = render(<App Component={TemperaturePage} pageProps={{}} />);
+
+            fireEvent.click(getByText('use Fahrenheit'));
+
+            expect(getByText('temperature unit: F')).toBeInTheDocument();
+            expect(window.localStorage.getItem(TEMPERATURE_UNIT_STORAGE_KEY)).toEqual('F');
         });
     });
 });

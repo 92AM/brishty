@@ -16,7 +16,22 @@ const gtagSpy = jest.spyOn(gtag, 'event');
 describe('GenericUtilityService', () => {
     it('should convert kelvin to celsius', () => {
         const celsius = convertKelvinToCelsius(293.15);
-        expect(celsius).toEqual('20°');
+        expect(celsius).toEqual(20);
+    });
+
+    it('should keep the decimals of the temperature, rounding is left for when it is shown', () => {
+        expect(convertKelvinToCelsius(285.45)).toEqual(12.3);
+        expect(convertKelvinToCelsius(283.25)).toEqual(10.1);
+        expect(convertKelvinToCelsius(282.56)).toEqual(9.41);
+    });
+
+    it('should convert kelvin below the freezing point to a negative celsius', () => {
+        expect(convertKelvinToCelsius(263.15)).toEqual(-10);
+        expect(convertKelvinToCelsius(0)).toEqual(-273.15);
+    });
+
+    it.each([[undefined], [null], [NaN], [Infinity], ['hot']])('should give null for %s', (kelvin) => {
+        expect(convertKelvinToCelsius(kelvin as unknown as number)).toBeNull();
     });
 
     it('should get formatted date / time', () => {

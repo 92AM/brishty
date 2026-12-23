@@ -1,12 +1,18 @@
+/**
+ * A temperature in degrees Celsius, or null when the weather provider did not give one. Temperatures are kept as
+ * numbers in Celsius everywhere and are shown in the unit the visitor chose with `formatTemperature`.
+ */
+export type Celsius = number | null;
+
 export interface Current {
-    currentTemp: string;
-    maxTemp: string;
-    minTemp: string;
+    currentTemp: Celsius;
+    maxTemp: Celsius;
+    minTemp: Celsius;
     weather: Weather;
     dateTime: string;
     sunrise: string;
     sunset: string;
-    feelsLike: string;
+    feelsLike: Celsius;
     pressure: string;
     humidity: string;
     uvIndex: string;
@@ -23,25 +29,25 @@ export interface Weather {
 }
 
 export interface Temperature {
-    min: string;
-    max: string;
-    day: string;
-    night: string;
-    evening: string;
-    morning: string;
+    min: Celsius;
+    max: Celsius;
+    day: Celsius;
+    night: Celsius;
+    evening: Celsius;
+    morning: Celsius;
 }
 
 export interface FeelLike {
-    day: string;
-    night: string;
-    evening: string;
-    morning: string;
+    day: Celsius;
+    night: Celsius;
+    evening: Celsius;
+    morning: Celsius;
 }
 
 export interface Hour {
     dateTime: string;
     weather: Weather;
-    temperature: string;
+    temperature: Celsius;
     probabilityOfPrecipitation: string;
 }
 
@@ -71,10 +77,10 @@ export interface Coordinate {
 export interface LocationCurrentWeather {
     coordinate: Coordinate;
     weather: Weather;
-    temperature: string;
-    feelsLike: string;
-    minTemp: string;
-    maxTemp: string;
+    temperature: Celsius;
+    feelsLike: Celsius;
+    minTemp: Celsius;
+    maxTemp: Celsius;
     locationName: string;
     countryCode: string;
     imageLink: string;
@@ -128,7 +134,7 @@ export type MapProps = {
 export interface MainLocationForMap {
     coordinate: Coordinate;
     locationName: string;
-    temperature: string;
+    temperature?: Celsius;
     countryCode?: string;
 }
 

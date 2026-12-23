@@ -2,6 +2,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import DetailedCurrentWeather from '../DetailedCurrentWeather';
 import { weatherDetails } from './fixtures';
+import { renderWithUnit } from './renderWithUnit';
 
 const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
 
@@ -110,5 +111,19 @@ describe('DetailedCurrentWeather', () => {
         expect(valueOf('CHANCE OF RAIN')).toHaveTextContent('50%');
         expect(valueOf('HUMIDITY')).toHaveTextContent('40%');
         expect(valueOf('WIND')).toHaveTextContent('w 13 km/hr');
+    });
+
+    it('should show the feels like temperature in Fahrenheit when the visitor chose it', () => {
+        renderWithUnit(<DetailedCurrentWeather item={weatherDetails} />, 'F');
+
+        expect(valueOf('FEELS LIKE')).toHaveTextContent('86°F');
+    });
+
+    it('should not change the units of anything but the temperature', () => {
+        renderWithUnit(<DetailedCurrentWeather item={weatherDetails} />, 'F');
+
+        expect(valueOf('PRESSURE')).toHaveTextContent('1009 hPa');
+        expect(valueOf('WIND')).toHaveTextContent('e 4 km/hr');
+        expect(valueOf('VISIBILITY')).toHaveTextContent('10 km');
     });
 });

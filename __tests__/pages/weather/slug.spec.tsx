@@ -107,7 +107,7 @@ describe('Weather by geo location page', () => {
                 mainLocationForMap: {
                     coordinate: { latitude: '51.5085', longitude: '-0.1257' },
                     locationName: 'London',
-                    temperature: '27°',
+                    temperature: 27,
                     countryCode: 'GB',
                 },
             });

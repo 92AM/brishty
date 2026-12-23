@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import NavSearch from './NavSearch';
+import TemperatureUnitSwitch from './TemperatureUnitSwitch';
 import { getDocument } from '../services/BrowserService';
 import { BurgerMenuSvg, CloseSvg, SearchIconSvg } from './SvgFactory';
 import { fireGoogleAnalyticsEvent } from '../utility/BrishtyUtility';
@@ -166,6 +167,9 @@ const Header = () => {
                                 >
                                     Icons
                                 </a>
+                            </li>
+                            <li className="mr-3 py-2 px-4 lg:py-0">
+                                <TemperatureUnitSwitch />
                             </li>
                         </ul>
                     </div>

@@ -23,12 +23,12 @@ export const LONDON_CURRENT_WEATHER = WEATHER_OF_A_LOCATION_CLIENT_PARSED_MOCK a
 export const PARIS_CURRENT_WEATHER: LocationCurrentWeather = {
     coordinate: { latitude: '48.8534', longitude: '2.3488' },
     countryCode: 'FR',
-    feelsLike: '12°',
+    feelsLike: 12,
     imageLink: '/images/paris.jpg',
     locationName: 'Paris',
-    maxTemp: '15°',
-    minTemp: '11°',
-    temperature: '13°',
+    maxTemp: 15,
+    minTemp: 11,
+    temperature: 13,
     weather: {
         description: 'light rain',
         icon: '10d',
@@ -39,12 +39,12 @@ export const PARIS_CURRENT_WEATHER: LocationCurrentWeather = {
 export const TOKYO_CURRENT_WEATHER: LocationCurrentWeather = {
     coordinate: { latitude: '35.6895', longitude: '139.6917' },
     countryCode: 'JP',
-    feelsLike: '20°',
+    feelsLike: 20,
     imageLink: '/images/tokyo.jpg',
     locationName: 'Tokyo',
-    maxTemp: '22°',
-    minTemp: '17°',
-    temperature: '21°',
+    maxTemp: 22,
+    minTemp: 17,
+    temperature: 21,
     weather: {
         description: 'clear sky',
         icon: '01d',

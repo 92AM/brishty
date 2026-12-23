@@ -1,5 +1,7 @@
 import React from 'react';
 import CSS from 'csstype';
+import { useTemperatureUnit } from '../contexts/UnitsContext';
+import { convertCelsius } from '../utility/TemperatureUtility';
 
 const WindIndex = () => {
     const windGradientStyle: CSS.Properties = {
@@ -35,7 +37,11 @@ const WindIndex = () => {
     );
 };
 
+// The colours of the temperature layer on the map are fixed, from -40°C to 40°C. These are the points that are labelled.
+const TEMPERATURE_SCALE_IN_CELSIUS = [-40, -20, 0, 20, 40];
+
 const TemperatureIndex = () => {
+    const { unit } = useTemperatureUnit();
     const temperatureGradientStyle: CSS.Properties = {
         background:
             'linear-gradient(to right, ' +
@@ -60,13 +66,12 @@ const TemperatureIndex = () => {
 
     return (
         <div className="p-2 w-60 bg-gray-800 text-gray-100 rounded-2xl">
-            <span className="p-1 text-sm">Temperature, °C</span>
-            <div className="pl-2 p-1 w-56 block text-xs space-x-8">
-                <span>-40</span>
-                <span>-20</span>
-                <span>0</span>
-                <span>20</span>
-                <span>40</span>
+            <span className="p-1 text-sm">Temperature, °{unit}</span>
+            {/* whitespace-nowrap: the Fahrenheit labels fit with almost no room to spare, "-4" must not split at the minus */}
+            <div className="pl-2 p-1 w-56 block text-xs space-x-8 whitespace-nowrap">
+                {TEMPERATURE_SCALE_IN_CELSIUS.map((celsius) => (
+                    <span key={celsius}>{Math.round(convertCelsius(celsius, unit))}</span>
+                ))}
             </div>
             <div className="p-1 border rounded-full bg-white w-56">
                 <span style={temperatureGradientStyle} className="p-1 rounded-full block" />

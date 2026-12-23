@@ -6,6 +6,7 @@ import { Coordinate, MainLocationForMap, MapProps, MapSize, NearbyLocationForMap
 import { ParsedUrlQuery } from 'querystring';
 import { NEARBY_LOCATION_RADIUS, NEARBY_LOCATION_TYPE, NEARBY_LOCATIONS_LIMIT } from '../../../utility/constants';
 import { parseBooleanStringOrDefault } from '../../../utility/BrishtyUtility';
+import { parseTemperatureParam } from '../../../utility/TemperatureUtility';
 import { setPageModel } from '../../../services/PageModelService';
 import PageContentWrapper from '../../../components/PageContentWrapper';
 import { getNearbyLocations, removeSourceLocationFromNearbyLocation } from '../../../services/NearbyLocationsService';
@@ -38,7 +39,9 @@ export const getStaticProps: GetStaticProps = async ({ params }) => {
         const locationName = slug[0];
         const latitude = slug[1];
         const longitude = slug[2];
-        const temperature = slug[3];
+        // A number in Celsius ("12"), or "12°" in the addresses made before temperatures were numbers. Pages have to
+        // send null, not undefined, to the browser when there is none.
+        const temperature = parseTemperatureParam(slug[3]);
         const countryCode = slug[4];
         const shouldLoadExpandedMapPageProps = slug[5];
 

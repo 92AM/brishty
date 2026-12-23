@@ -33,3 +33,7 @@ export const GA_EVENT_INTERACTION_DISPLAY_HOURLY_WEATHER_MODAL_ID = 6;
 // Main cookie consent name
 
 export const COOKIE_CONSENT_NAME = 'cookie-consent-value';
+
+// Where the visitor's choice of temperature unit (C or F) is kept in the browser's local storage
+
+export const TEMPERATURE_UNIT_STORAGE_KEY = 'brishty-temperature-unit';

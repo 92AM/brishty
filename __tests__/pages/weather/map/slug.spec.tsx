@@ -25,7 +25,7 @@ const mapLoaderMock = MapLoader as unknown as jest.Mock;
 const setWindowHeight = (innerHeight: number) =>
     Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: innerHeight });
 
-const slug = ['London', '51.5085', '-0.1257', '27°', 'GB', 'true'];
+const slug = ['London', '51.5085', '-0.1257', '27', 'GB', 'true'];
 
 describe('Expanded weather map page', () => {
     beforeEach(() => {
@@ -74,7 +74,7 @@ describe('Expanded weather map page', () => {
                         mainLocationForMap: {
                             coordinate: { latitude: '51.5085', longitude: '-0.1257' },
                             locationName: 'London',
-                            temperature: '27°',
+                            temperature: 27,
                             countryCode: 'GB',
                         },
                         mapProps: EXPANDED_MAP_PAGE_STATIC_MAP_PROPS,
@@ -88,6 +88,40 @@ describe('Expanded weather map page', () => {
                 },
                 revalidate: 60,
             });
+        });
+
+        it.each([
+            ['27', 27, 'a whole number'],
+            ['-3', -3, 'a negative number'],
+            ['0', 0, 'zero'],
+            ['11.6', 11.6, 'a decimal number'],
+            ['27°', 27, 'the text that was used before temperatures were numbers'],
+            ['-3°', -3, 'a negative temperature in the text that was used before'],
+        ])('should read the temperature "%s" as %d, %s', async (temperature, expected) => {
+            const result: any = await getStaticProps({
+                params: { slug: ['London', '51.5085', '-0.1257', temperature, 'GB', 'true'] },
+            });
+
+            expect(result.props.expandedWeatherMapProperties.mainLocationForMap.temperature).toBe(expected);
+        });
+
+        it.each([['undefined'], ['unknown'], ['null'], ['hot'], ['']])(
+            'should have no temperature, as null, when the address has "%s"',
+            async (temperature) => {
+                const result: any = await getStaticProps({
+                    params: { slug: ['London', '51.5085', '-0.1257', temperature, 'GB', 'true'] },
+                });
+
+                expect(result.props.expandedWeatherMapProperties.mainLocationForMap.temperature).toBeNull();
+                // Next.js cannot send undefined to the browser, only null
+                expect(JSON.parse(JSON.stringify(result.props))).toEqual(result.props);
+            },
+        );
+
+        it('should have no temperature when the address stops before it', async () => {
+            const result: any = await getStaticProps({ params: { slug: slug.slice(0, 3) } });
+
+            expect(result.props.expandedWeatherMapProperties.mainLocationForMap.temperature).toBeNull();
         });
 
         it.each(['true', 'TRUE', 'True'])(
@@ -135,7 +169,7 @@ describe('Expanded weather map page', () => {
             mainLocationForMap: {
                 coordinate: { latitude: '51.5085', longitude: '-0.1257' },
                 locationName: 'London',
-                temperature: '27°',
+                temperature: 27,
                 countryCode: 'GB',
             },
             mapProps: EXPANDED_MAP_PAGE_STATIC_MAP_PROPS,

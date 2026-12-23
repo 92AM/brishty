@@ -1,4 +1,5 @@
 import React from 'react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import IndexPage from '../../pages/index';
 import { getCurrentWeatherOfLocations } from '../../services/WeatherDetailsService';
@@ -12,6 +13,8 @@ import {
 import { HOME_PAGE_STATIC_MAP_PROPS } from '../../utility/StaticMapPropsFactory';
 import { LONDON_CURRENT_WEATHER, PARIS_CURRENT_WEATHER, TOKYO_CURRENT_WEATHER } from './fixtures';
 import { getLastProps, renderPage } from './helpers';
+import { UnitsContextProvider } from '../../contexts/UnitsContext';
+import { TEMPERATURE_UNIT_STORAGE_KEY } from '../../utility/constants';
 
 jest.mock('next/head', () => jest.requireActual('./helpers').nextHeadMock);
 jest.mock('../../components/CookieModalLoader', () => jest.requireActual('./helpers').cookieModalLoaderMock);
@@ -121,7 +124,6 @@ describe('Index page', () => {
                 mainLocationForMap: {
                     coordinate: { latitude: '51.5074', longitude: '-0.1278' },
                     locationName: '',
-                    temperature: '',
                 },
             });
         });
@@ -165,6 +167,40 @@ describe('Index page', () => {
             expect(queryByText('Top UK forecasts')).not.toBeInTheDocument();
             expect(queryByText('Top Europe forecasts')).not.toBeInTheDocument();
             expect(queryByText('Rest of the World forecasts')).not.toBeInTheDocument();
+        });
+    });
+
+    describe('temperature unit', () => {
+        beforeEach(() => {
+            window.localStorage.clear();
+            jest.spyOn(window.navigator, 'language', 'get').mockReturnValue('en-GB');
+        });
+
+        afterEach(() => {
+            jest.restoreAllMocks();
+            window.localStorage.clear();
+        });
+
+        it('should show the top forecasts in Fahrenheit when the visitor chose it, and in Celsius again when they switch back', () => {
+            window.localStorage.setItem(TEMPERATURE_UNIT_STORAGE_KEY, 'F');
+            render(
+                <UnitsContextProvider>
+                    <IndexPage {...pageProps} />
+                </UnitsContextProvider>,
+            );
+
+            // London 10.1°C, Paris 13°C and Tokyo 21°C
+            expect(screen.getByText('50°F')).toBeInTheDocument();
+            expect(screen.getByText('55°F')).toBeInTheDocument();
+            expect(screen.getByText('70°F')).toBeInTheDocument();
+            expect(screen.queryByText('10°C')).not.toBeInTheDocument();
+
+            userEvent.click(screen.getByRole('radio', { name: '°C' }));
+
+            expect(screen.getByText('10°C')).toBeInTheDocument();
+            expect(screen.getByText('13°C')).toBeInTheDocument();
+            expect(screen.getByText('21°C')).toBeInTheDocument();
+            expect(screen.queryByText('50°F')).not.toBeInTheDocument();
         });
     });
 });

@@ -356,12 +356,12 @@ export const WEATHER_OF_A_LOCATION_CLIENT_PARSED_MOCK = {
         longitude: -0.1257,
     },
     countryCode: 'GB',
-    feelsLike: '9°',
+    feelsLike: 9.41,
     imageLink: '/images/london.jpg',
     locationName: 'London',
-    maxTemp: '11°',
-    minTemp: '9°',
-    temperature: '10°',
+    maxTemp: 10.76,
+    minTemp: 9.01,
+    temperature: 10.1,
     weather: {
         description: 'broken clouds',
         icon: '04d',
@@ -1835,12 +1835,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
     countryCode: 'GB',
     current: {
         cloudiness: 81,
-        currentTemp: '27°',
+        currentTemp: 27,
         dateTime: 1678616702,
-        feelsLike: '30°',
+        feelsLike: 30,
         humidity: 79,
-        maxTemp: '28°',
-        minTemp: '27°',
+        maxTemp: 28,
+        minTemp: 27,
         pressure: 1009,
         sunrise: 1678588836,
         sunset: 1678632439,
@@ -1859,10 +1859,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 88,
             dateTime: 1678608000,
             feelsLike: {
-                day: '30°',
-                evening: '31°',
-                morning: '30°',
-                night: '31°',
+                day: 30,
+                evening: 31,
+                morning: 30,
+                night: 31,
             },
             humidity: 79,
             moonrise: 1678646040,
@@ -1872,12 +1872,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1678588836,
             sunset: 1678632439,
             temperature: {
-                day: '27°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '27°',
+                day: 27,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 27,
             },
             uvIndex: 13.33,
             weather: {
@@ -1892,10 +1892,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 100,
             dateTime: 1678694400,
             feelsLike: {
-                day: '30°',
-                evening: '31°',
-                morning: '30°',
-                night: '30°',
+                day: 30,
+                evening: 31,
+                morning: 30,
+                night: 30,
             },
             humidity: 78,
             moonrise: 1678735620,
@@ -1905,12 +1905,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1678675220,
             sunset: 1678718822,
             temperature: {
-                day: '27°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '27°',
+                day: 27,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 27,
             },
             uvIndex: 13.68,
             weather: {
@@ -1925,10 +1925,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 100,
             dateTime: 1678780800,
             feelsLike: {
-                day: '30°',
-                evening: '31°',
-                morning: '29°',
-                night: '30°',
+                day: 30,
+                evening: 31,
+                morning: 29,
+                night: 30,
             },
             humidity: 80,
             moonrise: 1678825500,
@@ -1938,12 +1938,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1678761603,
             sunset: 1678805205,
             temperature: {
-                day: '27°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '27°',
+                day: 27,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 27,
             },
             uvIndex: 13.54,
             weather: {
@@ -1958,10 +1958,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 23,
             dateTime: 1678867200,
             feelsLike: {
-                day: '30°',
-                evening: '31°',
-                morning: '29°',
-                night: '31°',
+                day: 30,
+                evening: 31,
+                morning: 29,
+                night: 31,
             },
             humidity: 80,
             moonrise: 0,
@@ -1971,12 +1971,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1678847986,
             sunset: 1678891587,
             temperature: {
-                day: '27°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '27°',
+                day: 27,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 27,
             },
             uvIndex: 13.83,
             weather: {
@@ -1991,10 +1991,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 34,
             dateTime: 1678953600,
             feelsLike: {
-                day: '31°',
-                evening: '31°',
-                morning: '31°',
-                night: '31°',
+                day: 31,
+                evening: 31,
+                morning: 31,
+                night: 31,
             },
             humidity: 77,
             moonrise: 1678915560,
@@ -2004,12 +2004,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1678934368,
             sunset: 1678977969,
             temperature: {
-                day: '28°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '28°',
+                day: 28,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 28,
             },
             uvIndex: 13.87,
             weather: {
@@ -2024,10 +2024,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 99,
             dateTime: 1679040000,
             feelsLike: {
-                day: '31°',
-                evening: '32°',
-                morning: '31°',
-                night: '31°',
+                day: 31,
+                evening: 32,
+                morning: 31,
+                night: 31,
             },
             humidity: 79,
             moonrise: 1679005740,
@@ -2037,12 +2037,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1679020751,
             sunset: 1679064351,
             temperature: {
-                day: '28°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '27°',
+                day: 28,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 27,
             },
             uvIndex: 14,
             weather: {
@@ -2057,10 +2057,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 80,
             dateTime: 1679126400,
             feelsLike: {
-                day: '30°',
-                evening: '31°',
-                morning: '30°',
-                night: '31°',
+                day: 30,
+                evening: 31,
+                morning: 30,
+                night: 31,
             },
             humidity: 77,
             moonrise: 1679095800,
@@ -2070,12 +2070,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1679107133,
             sunset: 1679150733,
             temperature: {
-                day: '27°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '28°',
+                day: 27,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 28,
             },
             uvIndex: 14,
             weather: {
@@ -2090,10 +2090,10 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             cloudiness: 100,
             dateTime: 1679212800,
             feelsLike: {
-                day: '30°',
-                evening: '30°',
-                morning: '30°',
-                night: '30°',
+                day: 30,
+                evening: 30,
+                morning: 30,
+                night: 30,
             },
             humidity: 75,
             moonrise: 1679185740,
@@ -2103,12 +2103,12 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
             sunrise: 1679193515,
             sunset: 1679237114,
             temperature: {
-                day: '27°',
-                evening: '28°',
-                max: '28°',
-                min: '27°',
-                morning: '27°',
-                night: '27°',
+                day: 27,
+                evening: 28,
+                max: 28,
+                min: 27,
+                morning: 27,
+                night: 27,
             },
             uvIndex: 14,
             weather: {
@@ -2124,7 +2124,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678615200,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04d',
@@ -2134,7 +2134,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678618800,
             probabilityOfPrecipitation: 0.02,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04d',
@@ -2144,7 +2144,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678622400,
             probabilityOfPrecipitation: 0.02,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04d',
@@ -2154,7 +2154,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678626000,
             probabilityOfPrecipitation: 0,
-            temperature: '28°',
+            temperature: 28,
             weather: {
                 description: 'broken clouds',
                 icon: '04d',
@@ -2164,7 +2164,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678629600,
             probabilityOfPrecipitation: 0,
-            temperature: '28°',
+            temperature: 28,
             weather: {
                 description: 'broken clouds',
                 icon: '04d',
@@ -2174,7 +2174,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678633200,
             probabilityOfPrecipitation: 0,
-            temperature: '28°',
+            temperature: 28,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2184,7 +2184,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678636800,
             probabilityOfPrecipitation: 0.02,
-            temperature: '28°',
+            temperature: 28,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2194,7 +2194,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678640400,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2204,7 +2204,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678644000,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'scattered clouds',
                 icon: '03n',
@@ -2214,7 +2214,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678647600,
             probabilityOfPrecipitation: 0.06,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'scattered clouds',
                 icon: '03n',
@@ -2224,7 +2224,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678651200,
             probabilityOfPrecipitation: 0.12,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2234,7 +2234,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678654800,
             probabilityOfPrecipitation: 0.16,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2244,7 +2244,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678658400,
             probabilityOfPrecipitation: 0.1,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2254,7 +2254,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678662000,
             probabilityOfPrecipitation: 0.1,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2264,7 +2264,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678665600,
             probabilityOfPrecipitation: 0.1,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2274,7 +2274,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678669200,
             probabilityOfPrecipitation: 0.34,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04n',
@@ -2284,7 +2284,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678672800,
             probabilityOfPrecipitation: 0.42,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'light rain',
                 icon: '10n',
@@ -2294,7 +2294,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678676400,
             probabilityOfPrecipitation: 0.46,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'light rain',
                 icon: '10d',
@@ -2304,7 +2304,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678680000,
             probabilityOfPrecipitation: 0.46,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2314,7 +2314,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678683600,
             probabilityOfPrecipitation: 0.42,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2324,7 +2324,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678687200,
             probabilityOfPrecipitation: 0.42,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2334,7 +2334,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678690800,
             probabilityOfPrecipitation: 0.08,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2344,7 +2344,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678694400,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2354,7 +2354,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678698000,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2364,7 +2364,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678701600,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2374,7 +2374,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678705200,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04d',
@@ -2384,7 +2384,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678708800,
             probabilityOfPrecipitation: 0.04,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04d',
@@ -2394,7 +2394,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678712400,
             probabilityOfPrecipitation: 0,
-            temperature: '28°',
+            temperature: 28,
             weather: {
                 description: 'clear sky',
                 icon: '01d',
@@ -2404,7 +2404,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678716000,
             probabilityOfPrecipitation: 0,
-            temperature: '28°',
+            temperature: 28,
             weather: {
                 description: 'clear sky',
                 icon: '01d',
@@ -2414,7 +2414,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678719600,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'clear sky',
                 icon: '01n',
@@ -2424,7 +2424,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678723200,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'few clouds',
                 icon: '02n',
@@ -2434,7 +2434,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678726800,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'few clouds',
                 icon: '02n',
@@ -2444,7 +2444,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678730400,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'few clouds',
                 icon: '02n',
@@ -2454,7 +2454,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678734000,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'few clouds',
                 icon: '02n',
@@ -2464,7 +2464,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678737600,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'few clouds',
                 icon: '02n',
@@ -2474,7 +2474,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678741200,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'scattered clouds',
                 icon: '03n',
@@ -2484,7 +2484,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678744800,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'scattered clouds',
                 icon: '03n',
@@ -2494,7 +2494,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678748400,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2504,7 +2504,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678752000,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'broken clouds',
                 icon: '04n',
@@ -2514,7 +2514,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678755600,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04n',
@@ -2524,7 +2524,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678759200,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04n',
@@ -2534,7 +2534,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678762800,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2544,7 +2544,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678766400,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2554,7 +2554,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678770000,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2564,7 +2564,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678773600,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2574,7 +2574,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678777200,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2584,7 +2584,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678780800,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',
@@ -2594,7 +2594,7 @@ export const WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK = {
         {
             dateTime: 1678784400,
             probabilityOfPrecipitation: 0,
-            temperature: '27°',
+            temperature: 27,
             weather: {
                 description: 'overcast clouds',
                 icon: '04d',

@@ -13,7 +13,6 @@ const WeatherMap = () => {
     const mainLocationForMap: MainLocationForMap = {
         coordinate: { latitude: '51.5074', longitude: '-0.1278' } as Coordinate,
         locationName: '',
-        temperature: '',
     };
 
     const size: MapSize = useWindowSize();
