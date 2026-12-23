@@ -1,11 +1,14 @@
-// Secrets come from environment variables: `.env.local` when running locally, Netlify site settings when deployed.
-// See `.env.example` for the names. Next.js inlines these at build time via the `env` block.
+// Keys come from environment variables: `.env.local` locally, Netlify environment variables when deployed.
+// See `.env.example` for the names.
+//
+// Only list a variable in `env` below if the BROWSER needs it: Next.js copies everything in this block into the
+// JavaScript sent to every visitor. Server-only secrets (openWeatherMapApiKey, geoDbCitiesApiKey, nyTimesApiKey)
+// are deliberately NOT here, they are read from process.env at request time on the server instead.
 module.exports = {
     env: {
-        openWeatherMapApiKey: process.env.openWeatherMapApiKey,
+        // Used in the browser (map tiles, location autocomplete), so these are public by nature.
+        // Restrict them to brishty.net with the provider where possible.
         openWeatherMapApiKeyForMap: process.env.openWeatherMapApiKeyForMap,
-        geoDbCitiesApiKey: process.env.geoDbCitiesApiKey,
-        nyTimesApiKey: process.env.nyTimesApiKey,
         geoApiFyApiKey: process.env.geoApiFyApiKey,
         // Not secrets.
         useTypeaheadLocationSearch: 'true',
