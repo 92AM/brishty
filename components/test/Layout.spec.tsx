@@ -25,13 +25,21 @@ describe('Layout', () => {
         expect(document.querySelector('title')).toHaveTextContent('Brishty - London weather');
     });
 
-    it('should add the favicon and the typeahead stylesheet', () => {
+    it('should add the favicons, the Apple touch icon and the browser colour', () => {
         render(<Layout />);
 
-        expect(document.querySelector('link[rel="icon"]')).toHaveAttribute(
+        expect(document.querySelector('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute(
             'href',
-            '/images/brishty-logos/B-logos_white.png',
+            '/favicon.svg',
         );
+        expect(document.querySelector('link[rel="icon"][sizes="48x48"]')).toHaveAttribute('href', '/favicon.ico');
+        expect(document.querySelector('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png');
+        expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#1f2937');
+    });
+
+    it('should add the typeahead stylesheet', () => {
+        render(<Layout />);
+
         expect(document.querySelector('link[rel="stylesheet"]')).toHaveAttribute(
             'href',
             'https://unpkg.com/react-bootstrap-typeahead/css/Typeahead.css',

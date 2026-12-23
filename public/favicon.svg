@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">Brishty</title>
+  <defs>
+    <mask id="b">
+      <rect width="64" height="64" fill="#fff"/>
+      <path d="M25 31h7.5a5.5 5.5 0 0 1 0 11H25m0 0h8.5a5.5 5.5 0 0 1 0 11H25V31" fill="none" stroke="#000" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#1f2937"/>
+  <g transform="translate(6.40 7.40) scale(0.8)">
+    <path d="M32 4C32 4 10 27 10 40a22 22 0 0 0 44 0C54 27 32 4 32 4z" fill="#f8fafc" mask="url(#b)"/>
+  </g>
+</svg>

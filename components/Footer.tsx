@@ -15,9 +15,9 @@ const Footer = () => {
                 <div className="mx-auto container pt-12 flex flex-col items-center justify-center">
                     <div>
                         <img
-                            className={'w-44 h-44'}
-                            alt={'brishty-logo'}
-                            src={'/images/brishty-logos/B-logos_white.png'}
+                            className={'w-28 h-28'}
+                            alt={'Brishty logo'}
+                            src={'/images/brishty-logos/brishty-mark-white.svg'}
                         />
                     </div>
                     <div className="text-black flex flex-col md:items-center f-f-l pt-3">

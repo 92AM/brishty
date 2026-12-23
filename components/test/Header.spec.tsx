@@ -33,8 +33,11 @@ describe('Header', () => {
             render(<Header />);
 
             expect(screen.getByRole('link', { name: 'Brishty' })).toHaveAttribute('href', '/');
-            expect(screen.getByAltText('logo').closest('a')).toHaveAttribute('href', '/');
-            expect(screen.getByAltText('logo')).toHaveAttribute('src', '/images/brishty-logos/B-logos_white.png');
+            expect(screen.getByAltText('Brishty logo').closest('a')).toHaveAttribute('href', '/');
+            expect(screen.getByAltText('Brishty logo')).toHaveAttribute(
+                'src',
+                '/images/brishty-logos/brishty-mark-white.svg',
+            );
         });
 
         it('should link to the about, contact us and icons pages', () => {

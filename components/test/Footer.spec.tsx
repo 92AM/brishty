@@ -22,7 +22,10 @@ describe('Footer', () => {
     it('should show the logo and the tagline', () => {
         render(<Footer />);
 
-        expect(screen.getByAltText('brishty-logo')).toHaveAttribute('src', '/images/brishty-logos/B-logos_white.png');
+        expect(screen.getByAltText('Brishty logo')).toHaveAttribute(
+            'src',
+            '/images/brishty-logos/brishty-mark-white.svg',
+        );
         expect(screen.getByRole('heading', { name: 'Find weather today!' })).toBeInTheDocument();
     });
 
