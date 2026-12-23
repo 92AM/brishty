@@ -121,11 +121,7 @@ export type MapProps = {
     height: number;
     displayMarker: boolean;
     classNames: string;
-    temperatureChecked: boolean;
-    cloudsChecked: boolean;
     precipitationChecked: boolean;
-    pressureChecked: boolean;
-    windChecked: boolean;
     displayPositionResetController: boolean;
     displayDetailedWeatherExpandMapController?: boolean;
     displayBasicMapExpandController?: boolean;

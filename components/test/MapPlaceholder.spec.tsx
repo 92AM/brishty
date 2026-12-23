@@ -34,9 +34,10 @@ describe('MapPlaceholder', () => {
         expect(container.firstChild).toHaveStyle({ height: `${WEATHER_DETAILS_PAGE_MAP_HEIGHT}px` });
     });
 
-    it('should show five placeholders where the map legends will be', () => {
+    it('should only be the grey box where the map will be, as the legend is on the map itself', () => {
         const { container } = render(<MapPlaceholder />);
 
-        expect(container.querySelectorAll('div.w-60')).toHaveLength(5);
+        expect(container.children).toHaveLength(1);
+        expect(container.querySelectorAll('div.w-60')).toHaveLength(0);
     });
 });

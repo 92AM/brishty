@@ -28,7 +28,7 @@ const HomePageWeatherMap = () => {
         locationName: '',
     };
     return (
-        <div className="pb-8">
+        <div>
             <div className="pb-4">
                 <div className="text-black p-2 pt-10 text-3xl text-center">World Weather Map</div>
             </div>
@@ -54,7 +54,6 @@ const IndexPage = ({
             <PageContentWrapper classNameCustomAttributes={'py-6'}>
                 <HomePageWeatherMap />
             </PageContentWrapper>
-            <div className={'pb-8'}></div>
             <PageContentWrapper classNameCustomAttributes={'py-6'}>
                 {ukTopLocationsWeathers && (
                     <TopLocationsWeatherPreviewsCarousel items={ukTopLocationsWeathers} mainLocation={'UK'} />
