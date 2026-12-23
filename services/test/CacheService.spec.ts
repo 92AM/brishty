@@ -29,4 +29,18 @@ describe('CacheService', () => {
         // Should call fetch function once ... as the second call should get the value from cache.
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
+
+    it('should not cache failed responses so a rate limit does not stick around', async () => {
+        const url = 'http://localhost:8080/hello?ratelimited=true';
+        fetchMock.resetMocks();
+        fetchMock.mockResponseOnce(JSON.stringify({ message: 'rate limit exceeded' }), { status: 429 });
+        fetchMock.mockResponseOnce(JSON.stringify({ rates: 'recovered' }));
+
+        const failed = await fetchResponseFromClientOrCache(url, 100000);
+        const recovered = await fetchResponseFromClientOrCache(url, 100000);
+
+        expect(failed).toEqual({ message: 'rate limit exceeded' });
+        expect(recovered).toEqual({ rates: 'recovered' });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
 });

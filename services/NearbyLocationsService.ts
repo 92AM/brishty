@@ -4,6 +4,11 @@ import { sanitiseCoordinate } from '../utility/BrishtyUtility';
 import { mapToCoordinate } from './WeatherDetailsService';
 
 const mapNearbyLocationsJsonToNearbyLocations = (nearbyLocationsJson: any): NearbyLocation[] => {
+    // Nearby locations are a nice-to-have: if the provider errors (e.g. rate limit) show none rather than fail the page.
+    if (!Array.isArray(nearbyLocationsJson?.data)) {
+        return [];
+    }
+
     return nearbyLocationsJson.data.map((eachNearbyLocation: any) => ({
         type: String(eachNearbyLocation.type),
         name: String(eachNearbyLocation.name),
