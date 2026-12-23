@@ -27,29 +27,29 @@ export default function About() {
                         <p className="py-3">
                             The weather related information and news on Brishty website are all provided by the
                             following external organisations :
-                            <ul className="list-disc pl-8">
-                                <li>
-                                    Weather information are provided by{' '}
-                                    <span className="text-blue-900 hover:underline">
-                                        <Link href={'https://openweathermap.org/'}>Open Weather Map</Link>
-                                    </span>
-                                </li>
-                                <li>
-                                    Nearby locations are provided by{' '}
-                                    <span className="text-blue-900 hover:underline">
-                                        <Link href={'https://rapidapi.com/wirefreethought/api/geodb-cities'}>
-                                            GeoDB Cities
-                                        </Link>
-                                    </span>
-                                </li>
-                                <li>
-                                    The news on the homepage is powered by NY Times{' '}
-                                    <span className="text-blue-900 hover:underline">
-                                        <Link href={'https://www.nytimes.com/'}>NY Times</Link>
-                                    </span>
-                                </li>
-                            </ul>
                         </p>
+                        <ul className="list-disc pl-8">
+                            <li>
+                                Weather information are provided by{' '}
+                                <span className="text-blue-900 hover:underline">
+                                    <Link href={'https://openweathermap.org/'}>Open Weather Map</Link>
+                                </span>
+                            </li>
+                            <li>
+                                Nearby locations are provided by{' '}
+                                <span className="text-blue-900 hover:underline">
+                                    <Link href={'https://rapidapi.com/wirefreethought/api/geodb-cities'}>
+                                        GeoDB Cities
+                                    </Link>
+                                </span>
+                            </li>
+                            <li>
+                                The news on the homepage is powered by NY Times{' '}
+                                <span className="text-blue-900 hover:underline">
+                                    <Link href={'https://www.nytimes.com/'}>NY Times</Link>
+                                </span>
+                            </li>
+                        </ul>
                     </div>
 
                     <hr className="border-solid border-1 border-gray-400" />

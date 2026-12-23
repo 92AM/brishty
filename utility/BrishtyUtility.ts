@@ -11,41 +11,29 @@ export const getFormattedDateTime = (dateTime: string, format: string): string =
     return moment.unix(Number(dateTime)).format(format);
 };
 
+const COMPASS_POINTS = [
+    'n',
+    'nne',
+    'ne',
+    'ene',
+    'e',
+    'ese',
+    'se',
+    'sse',
+    's',
+    'ssw',
+    'sw',
+    'wsw',
+    'w',
+    'wnw',
+    'nw',
+    'nnw',
+];
+
+// 16-point compass, each point covers 22.5 degrees centred on its heading (north is 348.75 to 11.25).
 export const windDegreeToText = (windDegree: number): string => {
-    switch (true) {
-        case windDegree < 22.5:
-            return 'n';
-        case windDegree < 45:
-            return 'nne';
-        case windDegree < 67.5:
-            return 'ne';
-        case windDegree < 90:
-            return 'ene';
-        case windDegree < 112.5:
-            return 'e';
-        case windDegree < 135:
-            return 'ese';
-        case windDegree < 157.5:
-            return 'se';
-        case windDegree < 180:
-            return 'sse';
-        case windDegree < 202.5:
-            return 's';
-        case windDegree < 225:
-            return 'ssw';
-        case windDegree < 247.5:
-            return 'sw';
-        case windDegree < 270:
-            return 'wsw';
-        case windDegree < 292.5:
-            return 'w';
-        case windDegree < 315:
-            return 'wnw';
-        case windDegree < 337.5:
-            return 'nnw';
-        default:
-            return 'nw';
-    }
+    const degreeInCircle = ((windDegree % 360) + 360) % 360;
+    return COMPASS_POINTS[Math.round(degreeInCircle / 22.5) % COMPASS_POINTS.length];
 };
 
 export const sanitiseCoordinate = (coordinate: string | string[] | undefined): string => {

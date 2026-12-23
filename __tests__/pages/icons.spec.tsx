@@ -67,9 +67,7 @@ describe('Icons page', () => {
         expect(getByText('Clear sky (day icon)').parentElement).toHaveClass('bg-white');
     });
 
-    // BUG: the night icon for snow uses the day image (13d). Un-skip once it points to 13n.
-    // eslint-disable-next-line jest/no-disabled-tests -- known bug, see the comment above
-    it.skip('should show the night image for the snow night icon', () => {
+    it('should show the night image for the snow night icon', () => {
         const { getByText } = renderPage(<Icons />);
 
         const card = getByText('Snow (night icon)').parentElement as HTMLElement;
@@ -77,9 +75,7 @@ describe('Icons page', () => {
         expect(card.querySelector('img')).toHaveAttribute('src', iconUrl('13n'));
     });
 
-    // BUG: the label of the rain night icon reads "Rain rain (night icon)". Un-skip once the typo is fixed.
-    // eslint-disable-next-line jest/no-disabled-tests -- known bug, see the comment above
-    it.skip('should label the rain night icon "Rain (night icon)"', () => {
+    it('should label the rain night icon "Rain (night icon)"', () => {
         const { getByText } = renderPage(<Icons />);
 
         expect(getByText('Rain (night icon)')).toBeInTheDocument();

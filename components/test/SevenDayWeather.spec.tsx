@@ -48,7 +48,7 @@ describe('SevenDayWeather', () => {
         expect(valuesFor('Humidity')[0]).toHaveTextContent('79%');
         expect(valuesFor('High')[0]).toHaveTextContent('28°C');
         expect(valuesFor('Low')[0]).toHaveTextContent('27°C');
-        expect(valuesFor('Wind speed')[0]).toHaveTextContent('ne 7 km/hr');
+        expect(valuesFor('Wind speed')[0]).toHaveTextContent('ene 7 km/hr');
         expect(valuesFor('UV index')[0]).toHaveTextContent('13.33');
         expect(valuesFor('Pressure')[0]).toHaveTextContent('1010 hPa');
         expect(valuesFor('Cloudiness')[0]).toHaveTextContent('88%');
@@ -75,6 +75,6 @@ describe('SevenDayWeather', () => {
 
         expect(valuesFor('Chance of rain').map((value) => value?.textContent)).toEqual(['12%', '46%']);
         expect(valuesFor('Humidity').map((value) => value?.textContent)).toEqual(['79%', '78%']);
-        expect(valuesFor('Wind speed').map((value) => value?.textContent)).toEqual(['ne 7 km/hr', 'ne 4 km/hr']);
+        expect(valuesFor('Wind speed').map((value) => value?.textContent)).toEqual(['ene 7 km/hr', 'ene 4 km/hr']);
     });
 });

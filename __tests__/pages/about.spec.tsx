@@ -98,10 +98,7 @@ describe('About page', () => {
         });
     });
 
-    // BUG: the list of weather providers is a <ul> inside a <p>, which is not valid HTML. React logs a
-    // validateDOMNesting warning, and browsers close the <p> early. Un-skip once the markup is fixed.
-    // eslint-disable-next-line jest/no-disabled-tests -- known bug, see the comment above
-    it.skip('should not put the list of weather providers inside a paragraph', () => {
+    it('should not put the list of weather providers inside a paragraph', () => {
         const { container } = renderPage(<About />);
 
         expect(container.querySelector('p ul')).toBeNull();

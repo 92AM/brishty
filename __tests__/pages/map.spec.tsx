@@ -41,17 +41,14 @@ describe('Map page', () => {
         expect(getLastProps(mapLoaderMock)).toMatchObject({
             mapProps: EXPANDED_HOME_PAGE_STATIC_MAP_PROPS,
             mainLocationForMap: {
-                coordinate: { latitude: '51.5074', longitude: '0.1278' },
+                coordinate: { latitude: '51.5074', longitude: '-0.1278' },
                 locationName: '',
                 temperature: '',
             },
         });
     });
 
-    // BUG: the map is centred on longitude +0.1278, but London is 0.1278 degrees west of Greenwich (-0.1278). Un-skip
-    // once the sign is fixed (the home page has the same coordinates).
-    // eslint-disable-next-line jest/no-disabled-tests -- known bug, see the comment above
-    it.skip('should centre the map on London, which is west of Greenwich', () => {
+    it('should centre the map on London, which is west of Greenwich', () => {
         renderPage(<MapPage />);
 
         expect(getLastProps(mapLoaderMock).mainLocationForMap.coordinate).toEqual({
