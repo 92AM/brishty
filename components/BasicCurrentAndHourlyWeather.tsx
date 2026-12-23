@@ -12,7 +12,7 @@ const BasicCurrentAndHourlyWeather = ({ item: weatherDetails }: BasicCurrentAndH
     return (
         <div className="md:flex pt-1 pb-1">
             <BasicCurrentWeather item={weatherDetails} />
-            <HourlyWeather item={weatherDetails.hourly} />
+            <HourlyWeather item={weatherDetails.hourly} timeZone={weatherDetails.timezone} />
         </div>
     );
 };

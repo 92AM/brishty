@@ -3,7 +3,11 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import BasicCurrentAndHourlyWeather from '../BasicCurrentAndHourlyWeather';
 import { weatherDetails } from './fixtures';
 
-jest.mock('../../utility/BrishtyUtility');
+// Only the Google Analytics call is replaced, the time formatting is real.
+jest.mock('../../utility/BrishtyUtility', () => ({
+    ...jest.requireActual('../../utility/BrishtyUtility'),
+    fireGoogleAnalyticsEvent: jest.fn(),
+}));
 
 describe('BasicCurrentAndHourlyWeather', () => {
     it('should show the current weather of the location', () => {

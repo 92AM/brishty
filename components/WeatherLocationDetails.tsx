@@ -67,7 +67,7 @@ const WeatherLocationDetails = ({ weatherDetails }: WeatherDetailsProps) => {
             </PageContentWrapper>
             {weatherDetails && <DetailedCurrentWeather item={weatherDetails} />}
             <PageContentWrapper classNameCustomAttributes={'py-8 px-2'}>
-                {weatherDetails && <SevenDayWeather item={weatherDetails.daily} />}
+                {weatherDetails && <SevenDayWeather item={weatherDetails.daily} timeZone={weatherDetails.timezone} />}
             </PageContentWrapper>
             <CookieModalLoader />
         </Layout>

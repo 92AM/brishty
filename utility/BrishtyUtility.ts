@@ -7,8 +7,45 @@ export const convertKelvinToCelsius = (kelvin: number): string => {
     return `${Math.round(kelvin - 273.15)}°`;
 };
 
-export const getFormattedDateTime = (dateTime: string, format: string): string => {
-    return moment.unix(Number(dateTime)).format(format);
+// How many minutes the given time zone is ahead of UTC at this exact moment (so daylight saving is respected).
+const getUtcOffsetInMinutes = (unixSeconds: number, timeZone: string): number | undefined => {
+    try {
+        const parts = new Intl.DateTimeFormat('en-US', {
+            timeZone,
+            hour12: false,
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: 'numeric',
+            second: 'numeric',
+        }).formatToParts(new Date(unixSeconds * 1000));
+        const part = (type: string) => Number(parts.find((each) => each.type === type)?.value);
+        const asIfUtc = Date.UTC(
+            part('year'),
+            part('month') - 1,
+            part('day'),
+            part('hour'),
+            part('minute'),
+            part('second'),
+        );
+        return Math.round((asIfUtc - unixSeconds * 1000) / 60000);
+    } catch (err) {
+        // Not a time zone this browser knows about.
+        return undefined;
+    }
+};
+
+/**
+ * Formats a unix time (seconds) with moment. When a time zone (e.g. 'Asia/Tokyo') is given the time is shown in that
+ * zone, i.e. the local time at the weather location, otherwise in the time zone of whoever is viewing.
+ */
+export const getFormattedDateTime = (dateTime: string, format: string, timeZone?: string): string => {
+    const unixSeconds = Number(dateTime);
+    const time = moment.unix(unixSeconds);
+    const offset = timeZone ? getUtcOffsetInMinutes(unixSeconds, timeZone) : undefined;
+
+    return (offset === undefined ? time : time.utcOffset(offset)).format(format);
 };
 
 const COMPASS_POINTS = [

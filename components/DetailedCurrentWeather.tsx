@@ -1,8 +1,7 @@
 import React from 'react';
 import WeatherDescriptionItem from './WeatherDescriptionItem';
 import { WeatherDetails } from '../interfaces';
-import moment from 'moment';
-import { windDegreeToText } from '../utility/BrishtyUtility';
+import { getFormattedDateTime, windDegreeToText } from '../utility/BrishtyUtility';
 
 type DetailedCurrentWeatherProps = {
     item: WeatherDetails;
@@ -18,11 +17,11 @@ const DetailedCurrentWeather = ({ item: weatherDetails }: DetailedCurrentWeather
                 <div className="lg:grid lg:grid-cols-5 lg:gap-9 divide-y divide-gray-500 lg:divide-y-0">
                     <WeatherDescriptionItem
                         description={'SUNRISE'}
-                        value={moment.unix(Number(weatherDetails.current.sunrise)).format('HH:mm')}
+                        value={getFormattedDateTime(weatherDetails.current.sunrise, 'HH:mm', weatherDetails.timezone)}
                     />
                     <WeatherDescriptionItem
                         description={'SUNSET'}
-                        value={moment.unix(Number(weatherDetails.current.sunset)).format('HH:mm')}
+                        value={getFormattedDateTime(weatherDetails.current.sunset, 'HH:mm', weatherDetails.timezone)}
                     />
                     <WeatherDescriptionItem
                         description={'CHANCE OF RAIN'}

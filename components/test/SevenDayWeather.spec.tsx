@@ -77,4 +77,15 @@ describe('SevenDayWeather', () => {
         expect(valuesFor('Humidity').map((value) => value?.textContent)).toEqual(['79%', '78%']);
         expect(valuesFor('Wind speed').map((value) => value?.textContent)).toEqual(['ene 7 km/hr', 'ene 4 km/hr']);
     });
+
+    it('should show the day, sunrise and sunset in the time zone of the location', () => {
+        // 22:13:20 UTC on Tuesday 14 November 2023, which is already Wednesday in Tokyo
+        const tokyoDay = [{ ...daily[0], dateTime: '1700000000', sunrise: '1700000000', sunset: '1700040000' }];
+
+        render(<SevenDayWeather item={tokyoDay} timeZone="Asia/Tokyo" />);
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Wednesday');
+        expect(valuesFor('Sunrise')[0]).toHaveTextContent('07:13');
+        expect(valuesFor('Sunset')[0]).toHaveTextContent('18:20');
+    });
 });

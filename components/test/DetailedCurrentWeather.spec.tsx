@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import DetailedCurrentWeather from '../DetailedCurrentWeather';
-import { formatLocal, weatherDetails } from './fixtures';
+import { weatherDetails } from './fixtures';
 
 const valueOf = (label: string) => screen.getByText(label).nextElementSibling;
 
@@ -26,11 +26,29 @@ describe('DetailedCurrentWeather', () => {
     it('should show sunrise and sunset as hours and minutes', () => {
         render(<DetailedCurrentWeather item={weatherDetails} />);
 
-        expect(valueOf('SUNRISE')).toHaveTextContent(formatLocal(weatherDetails.current.sunrise, 'HH:mm'));
-        expect(valueOf('SUNSET')).toHaveTextContent(formatLocal(weatherDetails.current.sunset, 'HH:mm'));
         expect(valueOf('SUNRISE')).toHaveTextContent(/^\d{2}:\d{2}$/);
         expect(valueOf('SUNSET')).toHaveTextContent(/^\d{2}:\d{2}$/);
     });
+
+    it.each([
+        { timezone: 'Asia/Tokyo', sunrise: '07:13', sunset: '18:20' },
+        { timezone: 'America/New_York', sunrise: '17:13', sunset: '04:20' },
+    ])(
+        'should show sunrise and sunset in the time zone of the location: $timezone',
+        ({ timezone, sunrise, sunset }) => {
+            // 22:13:20 and 09:20:00 UTC
+            const item = {
+                ...weatherDetails,
+                timezone,
+                current: { ...weatherDetails.current, sunrise: '1700000000', sunset: '1700040000' },
+            };
+
+            render(<DetailedCurrentWeather item={item} />);
+
+            expect(valueOf('SUNRISE')).toHaveTextContent(sunrise);
+            expect(valueOf('SUNSET')).toHaveTextContent(sunset);
+        },
+    );
 
     it('should use the chance of rain for the current hour as a rounded percentage', () => {
         // first hour of the stub has a 0.04 probability of precipitation
