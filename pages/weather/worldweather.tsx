@@ -16,7 +16,7 @@ const WorldWeather = ({ worldTopLocationsWeathers }: WorldWeatherProps) => {
     return (
         <Layout title="Brishty - search for weather" searchTerm={searchTerms}>
             <PageContentWrapper classNameCustomAttributes={'px-4 pt-24 pb-20 min-h-screen'}>
-                <span className="block pt-3 text-center text-2xl text-gray-800">Rest of the world forecasts</span>
+                <span className="block pt-3 text-center text-2xl text-ink">Rest of the world forecasts</span>
                 {worldTopLocationsWeathers && <TopLocationsWeatherPreviews items={worldTopLocationsWeathers} />}
             </PageContentWrapper>
             <CookieModalLoader />

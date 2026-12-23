@@ -30,7 +30,7 @@ const HomePageWeatherMap = () => {
     return (
         <div>
             <div className="pb-4">
-                <div className="text-black p-2 pt-10 text-3xl text-center">World Weather Map</div>
+                <div className="text-heading p-2 pt-10 text-3xl text-center">World Weather Map</div>
             </div>
             <div className={'p-2 z-0 relative'}>
                 <MapLoader mapProps={HOME_PAGE_STATIC_MAP_PROPS} mainLocationForMap={mainLocationForMap} />

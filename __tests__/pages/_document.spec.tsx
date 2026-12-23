@@ -3,6 +3,7 @@ import React, { ReactNode } from 'react';
 // that jsdom does not have. The Node build renders the same markup.
 import { renderToStaticMarkup } from 'react-dom/server.node';
 import MyDocument from '../../pages/_document';
+import { THEME_INIT_SCRIPT } from '../../utility/ThemeScript';
 
 // The real Html, Head, Main and NextScript need the build manifest and other data that only exists while Next.js is
 // rendering a page on the server, so they cannot run in jest. Simple stand-ins keep the structure of the document (and
@@ -41,6 +42,21 @@ describe('Document', () => {
         expect(body.querySelector('#next-script')).not.toBeNull();
     });
 
+    it('should apply the theme the visitor chose before the page is drawn, with a plain script in the head', () => {
+        const { head, body } = renderDocument();
+
+        // A script in the head that is neither async nor deferred runs before the body is drawn.
+        const themeScripts = Array.from(head.querySelectorAll('script')).filter(
+            (script) => script.textContent === THEME_INIT_SCRIPT,
+        );
+
+        expect(themeScripts).toHaveLength(1);
+        expect(themeScripts[0].hasAttribute('src')).toBe(false);
+        expect(themeScripts[0].hasAttribute('async')).toBe(false);
+        expect(themeScripts[0].hasAttribute('defer')).toBe(false);
+        expect(body.textContent).not.toContain(THEME_INIT_SCRIPT);
+    });
+
     it('should not load the Google AdSense script', () => {
         const { head } = renderDocument();
 
@@ -60,7 +76,9 @@ describe('Document', () => {
     it('should configure Google Analytics for the tracking id and the page being viewed', () => {
         const { head } = renderDocument();
 
-        const inlineScripts = Array.from(head.querySelectorAll('script:not([src])'));
+        const inlineScripts = Array.from(head.querySelectorAll('script:not([src])')).filter(
+            (script) => script.textContent !== THEME_INIT_SCRIPT,
+        );
 
         expect(inlineScripts).toHaveLength(1);
         expect(inlineScripts[0].textContent).toContain('window.dataLayer = window.dataLayer || [];');

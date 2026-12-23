@@ -8,7 +8,7 @@ const gradientStyle = (colours: string[]): CSS.Properties => ({
 
 /** The key to the colours of the rain layer. It is shown on the map itself, see MapLegendControl. */
 const MapLegend = () => (
-    <div className="w-52 rounded-xl bg-white/90 p-2 text-gray-800 shadow-md">
+    <div className="w-52 rounded-xl bg-surface/90 p-2 text-ink shadow-md">
         <span className="block text-sm font-medium">Precipitation, mm per hour</span>
         <div className="flex justify-between pt-1 text-xs">
             {PRECIPITATION_SCALE.map((value) => (
@@ -26,7 +26,7 @@ const MapLegend = () => (
             style={gradientStyle(PRECIPITATION_SNOW_COLOURS)}
             className="block h-2 rounded-full"
         />
-        <div className="pt-1 text-xs text-gray-500">Satellite data, a few hours old</div>
+        <div className="pt-1 text-xs text-faint">Satellite data, a few hours old</div>
     </div>
 );
 

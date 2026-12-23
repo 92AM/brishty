@@ -5,6 +5,7 @@ import { useRouter } from 'next/router';
 import * as gtag from '../lib/gtag';
 import { CookieContextProvider } from '../contexts/CookieContext';
 import { UnitsContextProvider } from '../contexts/UnitsContext';
+import { ThemeContextProvider } from '../contexts/ThemeContext';
 
 function App(props: { Component: FC; pageProps: any }) {
     const { Component, pageProps } = props;
@@ -19,7 +20,9 @@ function App(props: { Component: FC; pageProps: any }) {
     return (
         <CookieContextProvider>
             <UnitsContextProvider>
-                <Component {...pageProps} />
+                <ThemeContextProvider>
+                    <Component {...pageProps} />
+                </ThemeContextProvider>
             </UnitsContextProvider>
         </CookieContextProvider>
     );

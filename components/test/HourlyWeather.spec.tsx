@@ -105,6 +105,14 @@ describe('HourlyWeather', () => {
     });
 
     describe('the details modal', () => {
+        it('should be a raised panel in the dark theme', () => {
+            render(<HourlyWeather item={threeHours} />);
+
+            fireEvent.click(hourButtons()[0]);
+
+            expect(screen.getByText('Weather now').closest('.shadow-lg')).toHaveClass('bg-page', 'dark:bg-surface');
+        });
+
         it('should describe the weather right now when the first hour is clicked', () => {
             render(<HourlyWeather item={threeHours} />);
 

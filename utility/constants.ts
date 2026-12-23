@@ -37,3 +37,7 @@ export const COOKIE_CONSENT_NAME = 'cookie-consent-value';
 // Where the visitor's choice of temperature unit (C or F) is kept in the browser's local storage
 
 export const TEMPERATURE_UNIT_STORAGE_KEY = 'brishty-temperature-unit';
+
+// Where the visitor's choice of colour theme (light or dark) is kept in the browser's local storage
+
+export const THEME_STORAGE_KEY = 'brishty-theme';

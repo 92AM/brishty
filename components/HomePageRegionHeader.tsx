@@ -10,7 +10,7 @@ const HomePageRegionHeader = ({ item: regionHeaderText }: HomePageRegionHeaderPr
             ? 'Rest of the ' + regionHeaderText + ' forecasts'
             : 'Top ' + regionHeaderText + ' forecasts';
 
-    return <div className="text-black p-2 text-3xl text-center">{locationTitleContent}</div>;
+    return <div className="text-heading p-2 text-3xl text-center">{locationTitleContent}</div>;
 };
 
 export default HomePageRegionHeader;

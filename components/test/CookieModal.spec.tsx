@@ -27,6 +27,15 @@ describe('CookieModal', () => {
             expect(screen.getByRole('button', { name: 'Ok cool!' })).toBeInTheDocument();
         });
 
+        it('should show a raised panel and a button that stands out from it in the dark theme', () => {
+            renderWithConsentModalDisplay(true);
+
+            const button = screen.getByRole('button', { name: 'Ok cool!' });
+
+            expect(button.closest('.rounded-lg')).toHaveClass('bg-page', 'dark:bg-surface');
+            expect(button).toHaveClass('dark:bg-gray-600', 'dark:hover:bg-gray-500');
+        });
+
         it('should link to the privacy policy', () => {
             renderWithConsentModalDisplay(true);
 

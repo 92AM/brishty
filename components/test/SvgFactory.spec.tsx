@@ -32,6 +32,22 @@ describe('SvgFactory', () => {
             expect(pin).toContain('viewBox="0 0 512 512"');
         });
 
+        it.each([
+            ['main', getMainLocationPinSvgIcon],
+            ['nearby', getNearbyLocationPinSvgIcon],
+        ])('should draw the %s location pin dark in the light theme and light in the dark theme', (_name, getPin) => {
+            const svg = new DOMParser().parseFromString(getPin(), 'image/svg+xml').documentElement;
+            const paths = Array.from(svg.querySelectorAll('path'));
+
+            // The colour is set once on the svg, by class, so the style sheet can change it with the theme. In the light
+            // theme it is the navy the pins always had; in the dark theme it is a light colour, as navy would vanish on
+            // the dark map.
+            expect((svg.getAttribute('class') ?? '').split(' ')).toEqual(['fill-[#1f2a37]', 'dark:fill-ink']);
+            expect(paths.length).toBeGreaterThan(0);
+            // a colour on a path itself would win over the one the svg gives, whatever the theme
+            expect(paths.filter((path) => path.hasAttribute('fill'))).toEqual([]);
+        });
+
         it('should use a different pin for the main location than for nearby locations', () => {
             expect(getMainLocationPinSvgIcon()).not.toEqual(getNearbyLocationPinSvgIcon());
         });
@@ -68,6 +84,21 @@ describe('SvgFactory', () => {
             expect(svg).toHaveClass('my-icon-class', 'h-6', 'w-6');
             expect(svg?.querySelectorAll('path').length).toBeGreaterThan(0);
         });
+
+        it.each([
+            ['AboutSvg', AboutSvg],
+            ['GbSvg', GbSvg],
+        ])(
+            'should fill %s with the heading colour, black in the light theme and white in the dark one',
+            (_name, Icon) => {
+                const { container } = render(<Icon viewBox={'0 0 24 24'} className={'my-icon-class'} />);
+
+                const svg = container.querySelector('svg');
+
+                expect(svg).toHaveClass('my-icon-class', 'fill-heading');
+                expect(svg).not.toHaveAttribute('fill');
+            },
+        );
 
         it('should draw different shapes for different icons', () => {
             const pathOf = (Icon: typeof icons[number][1]) =>

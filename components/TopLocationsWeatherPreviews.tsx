@@ -32,32 +32,32 @@ const TopLocationsWeatherPreviews = ({ items: locationsWeathers }: TopLocationsW
                             alt={location}
                         />
                         <div
-                            className="container mw-auto rounded-t border-r border-b border-l border-t border-gray-300 bg-white rounded-b
-                    lg:rounded-tl-none lg:border-l-0 lg:border-t lg:border-gray-300 lg:rounded-b-none lg:rounded-tr
+                            className="container mw-auto rounded-t border-r border-b border-l border-t border-line bg-surface rounded-b
+                    lg:rounded-tl-none lg:border-l-0 lg:border-t lg:border-line lg:rounded-b-none lg:rounded-tr
                     px-4 pt-4 pb-2 flex flex-col justify-between leading-normal"
                         >
-                            <div className="text-gray-800 font-bold text-xl mb-2">{locationWeather.locationName}</div>
+                            <div className="text-ink font-bold text-xl mb-2">{locationWeather.locationName}</div>
                             <div className="flex space-x-4">
                                 <img
-                                    className="h-24"
+                                    className="h-24 dark:brightness-150"
                                     src={`https://openweathermap.org/img/wn/${locationWeather.weather.icon}@4x.png`}
                                     alt={'weather icon'}
                                 />
                                 <div className="flex-1 float-right">
-                                    <p className="pt-1 text-2xl text-gray-700">
+                                    <p className="pt-1 text-2xl text-muted">
                                         {formatTemperature(locationWeather.temperature, unit)}
                                     </p>
-                                    <p className="text-gray-700 text-sm font-medium">
+                                    <p className="text-muted text-sm font-medium">
                                         Feels like : {formatTemperature(locationWeather.feelsLike, unit)}
                                     </p>
-                                    <p className="text-gray-700 text-sm capitalize font-medium">
+                                    <p className="text-muted text-sm capitalize font-medium">
                                         {locationWeather.weather.description}
                                     </p>
                                 </div>
                             </div>
                             <div className="items-center">
                                 <a className="flex space-x-4" href={'/weather/' + location}>
-                                    <p className="flex-1 text-gray-800 text-lg hover:underline">View Weather</p>
+                                    <p className="flex-1 text-ink text-lg hover:underline">View Weather</p>
                                     <RightChevronSvg
                                         className={'flex-2 pt-1 float-right h-6 w-6'}
                                         viewBox={'0 0 24 24'}

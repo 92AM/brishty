@@ -48,8 +48,8 @@ const MainLocationPopupText = ({
 
     return (
         <>
-            <span className={'p-1 text-gray-800 text-lg'}>{locationName}</span> <br />
-            <span className={'p-1 text-gray-800 text-sm'}>
+            <span className={'p-1 text-ink text-lg'}>{locationName}</span> <br />
+            <span className={'p-1 text-ink text-sm'}>
                 Temperature : {formatTemperature(temperature, unit, { showUnit: false })}
             </span>{' '}
             <br />
@@ -71,9 +71,15 @@ const WeatherLayer = ({ overlay, checked }: WeatherLayerProps) => (
     </LayersControl.Overlay>
 );
 
+// In dark mode the light map tiles are turned dark: invert them (light becomes dark, and blue water turns orange), turn
+// the hues half way round (water is blue again), and tone the colours down so that the roads are calm, not glowing.
+// It is only on the base map, so the rain keeps its colours.
+const DARK_MODE_BASE_MAP_FILTER =
+    'dark:invert dark:hue-rotate-180 dark:brightness-95 dark:contrast-[.9] dark:saturate-[.6]';
+
 const MapLayer = ({ layerDisplayName, mapLayerUrl, checked }: MapLayerProps) => (
     <LayersControl.BaseLayer checked={checked} name={layerDisplayName}>
-        <TileLayer attribution={mapAttributions} url={mapLayerUrl} />
+        <TileLayer attribution={mapAttributions} url={mapLayerUrl} className={DARK_MODE_BASE_MAP_FILTER} />
     </LayersControl.BaseLayer>
 );
 
@@ -187,15 +193,14 @@ const Map = ({
                                 >
                                     {each.locationName && each.distance && each.countryCode && each.coordinate && (
                                         <Popup>
-                                            <span className={'p-1 text-gray-800 text-lg'}>{each.locationName}</span>{' '}
-                                            <br />
-                                            <span className={'p-1 text-gray-800 text-sm'}>
+                                            <span className={'p-1 text-ink text-lg'}>{each.locationName}</span> <br />
+                                            <span className={'p-1 text-ink text-sm'}>
                                                 {each.distance} miles away
                                             </span>{' '}
                                             <br />
                                             <button
                                                 className={
-                                                    'p-1 text-gray-100 bg-gray-800 mt-3 text-base rounded-xl border border-gray-800'
+                                                    'p-1 text-gray-100 bg-gray-800 dark:bg-gray-600 mt-3 text-base rounded-xl border border-gray-800 dark:border-gray-600'
                                                 }
                                                 onClick={() =>
                                                     onClickLoadNearbyLocationWeather(

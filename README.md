@@ -47,6 +47,16 @@ The choice is kept in the browser's local storage (`brishty-temperature-unit`). 
 
 The temperature in an expanded map address (`/weather/map/London/51.5/-0.1/12/GB/true`) is a number in Celsius. Older addresses that have `12°` there still work. The JSON from `/api/weather` has Celsius numbers as well (for example `12.2`, it used to be the text `12°`).
 
+### Colours and dark mode
+
+The site has a light and a dark theme. The header has a sun / moon switch (also in the burger menu). Without a choice the site follows the colour setting of the device, and the choice is kept in the browser's local storage (`brishty-theme`). A small script in the head of every page (`utility/ThemeScript.ts`) puts a saved choice on the page (`<html data-theme="dark">`) before it is drawn, so dark does not flash white.
+
+Colours in components and pages are named colours that follow the theme: `bg-page`, `bg-surface`, `bg-sunken`, `text-heading`, `text-ink`, `text-muted`, `border-line` and so on. Do not use plain Tailwind colours such as `bg-white` or `text-gray-800` there: they are the same in both themes (a test fails if you do). Each named colour has a light value, which is the Tailwind colour the site always used, and a dark value. They are written down once, in `theme/tokens.js`, and the contrast of the dark values is checked by a test.
+
+For something that should only change in dark mode, use Tailwind's `dark:` (for example `dark:bg-sunken`). It is on when the device is dark and the visitor did not choose light, or when the visitor chose dark. The header, the footer and the search box on the home page are dark in both themes, so they use plain colours. A line with `theme-exempt` and the reason in a comment is allowed to keep a plain colour (the icons page shows each icon on a light tile on purpose).
+
+On the map, the base map is darkened with a filter (so the rain keeps its colours) and the parts Leaflet draws itself are styled in `styles/customStyles.css`. The pins get their colour from a class on the svg in `components/SvgFactory.tsx`.
+
 ## Third-party APIs used in Brishty
 
 * Open-Meteo (forecast: current, hourly, 7-day, no key needed) : https://open-meteo.com/en/docs

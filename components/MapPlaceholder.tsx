@@ -16,7 +16,7 @@ const MapPlaceholder = ({ useFullViewport: useFullViewport }: Props) => {
                 height: useFullViewport && size.height ? size.height : WEATHER_DETAILS_PAGE_MAP_HEIGHT,
                 width: WEATHER_DETAILS_PAGE_MAP_WIDTH,
             }}
-            className="z-0 bg-gray-200 border-t border-b border-gray-300"
+            className="z-0 bg-sunken border-t border-b border-line"
         />
     );
 };

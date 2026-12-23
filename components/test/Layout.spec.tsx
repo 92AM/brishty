@@ -72,17 +72,17 @@ describe('Layout', () => {
         expect(page).toHaveTextContent('Page content');
     });
 
-    it('should use a light grey background by default', () => {
+    it('should use the page background colour by default, light grey in the light theme', () => {
         render(<Layout />);
 
-        expect(getPageElement()).toHaveClass('bg-gray-100');
+        expect(getPageElement()).toHaveClass('bg-page');
     });
 
     it('should use the background it is given', () => {
         render(<Layout background={'bg-gray-800'} />);
 
         expect(getPageElement()).toHaveClass('bg-gray-800');
-        expect(getPageElement()).not.toHaveClass('bg-gray-100');
+        expect(getPageElement()).not.toHaveClass('bg-page');
     });
 
     it('should work without children', () => {

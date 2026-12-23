@@ -117,6 +117,22 @@ describe('Map', () => {
             expect(attribution).toHaveTextContent('OpenStreetMap');
         });
 
+        it('should darken the base map in dark mode, and only the base map, so the rain keeps its colours', () => {
+            const { container } = renderMap({
+                mapProps: { ...mapProps, mapnikChecked: true, precipitationChecked: true },
+            });
+
+            const layers = Array.from(container.querySelectorAll('.leaflet-layer'));
+            const darkened = layers.filter((layer) => layer.classList.contains('dark:invert'));
+
+            expect(layers).toHaveLength(2);
+            expect(darkened).toHaveLength(1);
+            expect(darkened[0]).toHaveClass('dark:hue-rotate-180', 'dark:saturate-[.6]');
+            const darkenedTiles = Array.from(darkened[0].querySelectorAll('img.leaflet-tile'));
+            expect(darkenedTiles.length).toBeGreaterThan(0);
+            darkenedTiles.forEach((tile) => expect(tile.getAttribute('src')).toContain('openstreetmap'));
+        });
+
         it('should credit NASA for the rain layer only while the rain layer is on the map', () => {
             const { container } = renderMap();
             const attribution = () => container.querySelector('.leaflet-control-attribution');
@@ -346,6 +362,18 @@ describe('Map', () => {
             );
         });
 
+        it('should draw the pins light in the dark theme, as dark pins would vanish on the dark map', () => {
+            const { container } = renderMap({
+                mapProps: { ...mapProps, displayMarker: true },
+                nearbyLocationsForMap,
+            });
+
+            const pins = Array.from(container.querySelectorAll('.leaflet-marker-icon svg'));
+
+            expect(pins.length).toBeGreaterThan(1);
+            pins.forEach((pin) => expect(pin).toHaveClass('fill-[#1f2a37]', 'dark:fill-ink'));
+        });
+
         it('should show the name and temperature of the location when the marker is clicked', () => {
             const { container } = renderMap({ mapProps: { ...mapProps, displayMarker: true } });
 
@@ -414,6 +442,16 @@ describe('Map', () => {
 
             expect(popupText(container)).toContain('Westminster');
             expect(screen.getByText('1.2 miles away')).toBeInTheDocument();
+        });
+
+        it('should show the "View Weather >" button so that it stands out from the dark pop-up in the dark theme', () => {
+            const { container } = renderMap({ nearbyLocationsForMap });
+            fireEvent.click(nearbyMarkerIcons(container)[1]);
+
+            expect(screen.getByRole('button', { name: /View Weather >/ })).toHaveClass(
+                'dark:bg-gray-600',
+                'dark:border-gray-600',
+            );
         });
 
         it('should load the weather of a nearby location when "View Weather >" is clicked', () => {

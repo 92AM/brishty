@@ -22,16 +22,16 @@ const SevenDayWeather = ({ item: daily, timeZone }: DailyWeatherProps) => {
                         <div key={index} className="inline-block px-3 my-4">
                             <div
                                 className="w-96 h-full max-w-xs overflow-hidden rounded-3xl
-                    shadow-md bg-white transition-shadow duration-300 ease-in-out"
+                    shadow-md bg-surface transition-shadow duration-300 ease-in-out"
                             >
                                 <div className="p-4">
                                     <img
-                                        className="object-contain object-center w-full h-24"
+                                        className="object-contain object-center w-full h-24 dark:brightness-150"
                                         src={`https://openweathermap.org/img/wn/${eachDay.weather.icon}@4x.png`}
                                         alt={eachDay.weather.description}
                                         loading={'lazy'}
                                     />
-                                    <h2 className="text-center text-xl text-gray-900 font-medium title-font mb-4">
+                                    <h2 className="text-center text-xl text-ink-strong font-medium title-font mb-4">
                                         {getFormattedDateTime(eachDay.dateTime, dateTimeFormat, timeZone)}
                                     </h2>
 

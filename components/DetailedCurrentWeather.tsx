@@ -16,9 +16,9 @@ const DetailedCurrentWeather = ({ item: weatherDetails }: DetailedCurrentWeather
         <div className="bg-gray-800 text-white text-2l text-center p-8">
             <div
                 className="max-w-xl mx-auto px-4 sm:px-6 lg:max-w-screen-xl lg:px-8
-                divide-y divide-gray-500 lg:divide-y-0"
+                divide-y divide-divider lg:divide-y-0"
             >
-                <div className="lg:grid lg:grid-cols-5 lg:gap-9 divide-y divide-gray-500 lg:divide-y-0">
+                <div className="lg:grid lg:grid-cols-5 lg:gap-9 divide-y divide-divider lg:divide-y-0">
                     <WeatherDescriptionItem
                         description={'SUNRISE'}
                         value={getFormattedDateTime(weatherDetails.current.sunrise, 'HH:mm', weatherDetails.timezone)}
@@ -40,7 +40,7 @@ const DetailedCurrentWeather = ({ item: weatherDetails }: DetailedCurrentWeather
                     />
                 </div>
 
-                <div className="lg:grid lg:grid-cols-5 lg:gap-9 divide-y divide-gray-500 lg:divide-y-0">
+                <div className="lg:grid lg:grid-cols-5 lg:gap-9 divide-y divide-divider lg:divide-y-0">
                     <WeatherDescriptionItem
                         description={'FEELS LIKE'}
                         value={formatTemperature(weatherDetails.current.feelsLike, unit)}

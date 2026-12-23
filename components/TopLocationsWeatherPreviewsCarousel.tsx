@@ -33,31 +33,31 @@ const TopLocationsWeatherPreviewsCarousel = ({ items, mainLocation }: TopLocatio
                 />
                 <div
                     className="flex-2 p-4 w-72 h-full max-w-xs overflow-hidden rounded-3xl lg:rounded-l-none
-                    shadow-md bg-white"
+                    shadow-md bg-surface"
                 >
-                    <div className="text-gray-800 font-bold text-xl mb-2">{locationWeather.locationName}</div>
+                    <div className="text-ink font-bold text-xl mb-2">{locationWeather.locationName}</div>
                     <div className="flex space-x-4">
                         <img
-                            className="h-24"
+                            className="h-24 dark:brightness-150"
                             src={`https://openweathermap.org/img/wn/${locationWeather.weather.icon}@4x.png`}
                             alt={'weather icon'}
                             loading={'lazy'}
                         />
                         <div className="flex-1 float-right">
-                            <p className="pt-1 text-2xl text-gray-700">
+                            <p className="pt-1 text-2xl text-muted">
                                 {formatTemperature(locationWeather.temperature, unit)}
                             </p>
-                            <p className="text-gray-700 text-sm font-medium">
+                            <p className="text-muted text-sm font-medium">
                                 Feels like : {formatTemperature(locationWeather.feelsLike, unit)}
                             </p>
-                            <p className="text-gray-700 text-sm capitalize font-medium">
+                            <p className="text-muted text-sm capitalize font-medium">
                                 {locationWeather.weather.description}
                             </p>
                         </div>
                     </div>
                     <div className="items-center">
                         <a className="flex space-x-4" href={'/weather/' + location}>
-                            <p className="flex-1 text-gray-800 text-lg hover:underline">View Weather</p>
+                            <p className="flex-1 text-ink text-lg hover:underline">View Weather</p>
                             <RightChevronSvg className={'flex-2 pt-1 float-right h-6 w-6'} viewBox={'0 0 24 24'} />
                         </a>
                     </div>
@@ -74,10 +74,10 @@ const TopLocationsWeatherPreviewsCarousel = ({ items, mainLocation }: TopLocatio
             >
                 <div
                     className="flex p-4 w-64 h-full max-w-xs overflow-hidden rounded-3xl
-                    shadow-md bg-white hover:shadow-lg transition-shadow duration-300 ease-in-out"
+                    shadow-md bg-surface hover:shadow-lg transition-shadow duration-300 ease-in-out"
                 >
                     <div className="flex-1">
-                        <span className="block pt-16 text-center text-3xl text-gray-800">View More</span>
+                        <span className="block pt-16 text-center text-3xl text-ink">View More</span>
                     </div>
                     <RightChevronSvg className={'flex-2 mt-14 float-right h-12 w-12'} viewBox={'0 0 24 24'} />
                 </div>
