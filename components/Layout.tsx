@@ -19,7 +19,10 @@ const Layout = ({ children, title, background, searchTerm }: LayoutProps) => {
                 <noscript>
                     You need to enable JavaScript to run this app, without it some feature may not work.
                 </noscript>
-                <link rel="icon" type="image/png" href="/images/brishty-logos/B-logos_white.png" />
+                <link rel="icon" href="/favicon.ico" sizes="48x48" />
+                <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+                <meta name="theme-color" content="#1f2937" />
                 <link rel="stylesheet" href="https://unpkg.com/react-bootstrap-typeahead/css/Typeahead.css" />
             </Head>
             <Seo searchTerm={searchTerm} />

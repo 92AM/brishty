@@ -104,8 +104,8 @@ const Header = () => {
                         <a href={'/'}>
                             <img
                                 className="object-contain object-center w-9 h-9 md:w-11 md:h-11"
-                                src="/images/brishty-logos/B-logos_white.png"
-                                alt="logo"
+                                src="/images/brishty-logos/brishty-mark-white.svg"
+                                alt="Brishty logo"
                                 loading={'lazy'}
                             />
                         </a>
