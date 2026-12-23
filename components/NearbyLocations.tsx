@@ -53,7 +53,7 @@ const NearbyLocations = ({ items: nearbyLocations }: Props) => {
 
     return (
         <div className="bg-gray-800 border-b border-gray-100 p-2">
-            <div className="max-w-xl mx-auto max-w-screen-xl">
+            <div className="mx-auto max-w-screen-xl">
                 <div className="flex overflow-x-scroll p-4 hide-scroll-bar ">
                     <div className="flex flex-nowrap space-x-6">{slideComponents}</div>
                 </div>
