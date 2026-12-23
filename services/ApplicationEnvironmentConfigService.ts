@@ -4,8 +4,6 @@ export const openWeatherMapApiKeyForMap: string | undefined = process.env.openWe
 
 export const geoDbCitiesApiKey: string | undefined = process.env.geoDbCitiesApiKey;
 
-export const nyTimesApiKey: string | undefined = process.env.nyTimesApiKey;
-
 export const googleAnalyticsTrackingId: string | undefined = process.env.googleAnalyticsTrackingId;
 
 export const geoApiFyApiKey: string | undefined = process.env.geoApiFyApiKey;

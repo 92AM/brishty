@@ -1,9 +1,8 @@
-import { LocationCurrentWeather, NearbyLocation, News, WeatherDetails } from '../../interfaces';
+import { LocationCurrentWeather, NearbyLocation, WeatherDetails } from '../../interfaces';
 import {
     NEARBY_LOCATIONS_PARSED_MOCK,
     WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK,
     WEATHER_OF_A_LOCATION_CLIENT_PARSED_MOCK,
-    WORLD_NEWS_PARSED_MOCK,
 } from '../../test-support/Stubs';
 
 // The shared stubs hold what the services really return, but a few fields are numbers where the interfaces say
@@ -58,8 +57,6 @@ export const TOP_LOCATIONS_WEATHER: LocationCurrentWeather[] = [
     PARIS_CURRENT_WEATHER,
     TOKYO_CURRENT_WEATHER,
 ];
-
-export const WORLD_NEWS: News[] = WORLD_NEWS_PARSED_MOCK.slice(0, 2) as News[];
 
 // `removeSourceLocationFromNearbyLocation` changes the array it is given, so hand out a fresh copy every time.
 export const freshNearbyLocations = (): NearbyLocation[] => [...NEARBY_LOCATIONS_PARSED_MOCK];

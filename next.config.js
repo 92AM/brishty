@@ -2,7 +2,7 @@
 // See `.env.example` for the names.
 //
 // Only list a variable in `env` below if the BROWSER needs it: Next.js copies everything in this block into the
-// JavaScript sent to every visitor. Server-only secrets (openWeatherMapApiKey, geoDbCitiesApiKey, nyTimesApiKey)
+// JavaScript sent to every visitor. Server-only secrets (openWeatherMapApiKey, geoDbCitiesApiKey)
 // are deliberately NOT here, they are read from process.env at request time on the server instead.
 module.exports = {
     env: {

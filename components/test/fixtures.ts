@@ -7,14 +7,12 @@ import {
     MapProps,
     NearbyLocation,
     NearbyLocationForMap,
-    News,
     WeatherDetails,
 } from '../../interfaces';
 import {
     NEARBY_LOCATIONS_PARSED_MOCK,
     WEATHER_DETAILS_BY_LOCATION_NAME_PARSED_MOCK,
     WEATHER_OF_A_LOCATION_CLIENT_PARSED_MOCK,
-    WORLD_NEWS_PARSED_MOCK,
 } from '../../test-support/Stubs';
 
 /*
@@ -42,14 +40,6 @@ export const secondLocationCurrentWeather: LocationCurrentWeather = {
     temperature: '14°',
     feelsLike: '12°',
     weather: { main: 'Rain', description: 'light rain', icon: '10d' },
-};
-
-export const worldNews: News[] = WORLD_NEWS_PARSED_MOCK as News[];
-
-export const newsWithOnlyRequiredFields: News = {
-    title: 'A very short news item',
-    publishedDate: 'Mon Mar 13 2023',
-    facets: [],
 };
 
 export const mainLocationForMap: MainLocationForMap = {

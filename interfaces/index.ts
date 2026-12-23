@@ -143,19 +143,6 @@ export interface MapSize {
     height: number;
 }
 
-export interface News {
-    section?: string;
-    subsection?: string;
-    title: string;
-    byLine?: string;
-    newsDescription?: string;
-    publishedDate: string;
-    imageSource?: string;
-    imageCaption?: string;
-    imageCopyright?: string;
-    facets: string[];
-}
-
 export interface SiteMapLinks {
     links: string[];
 }
