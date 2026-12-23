@@ -9,7 +9,7 @@ const fetchResponseFromClientOrCacheMock = fetchResponseFromClientOrCache as jes
 describe('openWeatherMapLocationDetailsClient', () => {
     it('should retrieve weather map details by location name from client', async () => {
         const locationName = 'London';
-        const expectedUrl = `https://api.openweathermap.org/data/2.5/weather?q=${locationName}&appid=undefined`;
+        const expectedUrl = `https://api.openweathermap.org/data/2.5/weather?q=${locationName}&appid=test-openweather-key`;
 
         fetchResponseFromClientOrCacheMock.mockResolvedValue(WEATHER_OF_A_LOCATION_CLIENT_RESPONSE_MOCK);
 

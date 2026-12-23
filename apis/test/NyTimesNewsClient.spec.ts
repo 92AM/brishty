@@ -8,7 +8,7 @@ const fetchResponseFromClientOrCacheMock = fetchResponseFromClientOrCache as jes
 
 describe('nyTimesNewsClient', () => {
     it('should retrieve world weather from NY times client', async () => {
-        const expectedUrl = `https://api.nytimes.com/svc/topstories/v2/world.json?api-key=undefined`;
+        const expectedUrl = `https://api.nytimes.com/svc/topstories/v2/world.json?api-key=test-nytimes-key`;
 
         fetchResponseFromClientOrCacheMock.mockResolvedValue(WORLD_NEW_CLIENT_RESPONSE_MOCK);
 

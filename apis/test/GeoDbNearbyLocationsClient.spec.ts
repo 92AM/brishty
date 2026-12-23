@@ -18,7 +18,7 @@ describe('geoDbNearbyLocationsClient', () => {
             `radius=${NEARBY_LOCATION_RADIUS}&limit=${NEARBY_LOCATIONS_LIMIT}&countryIds=${countryCode}&types=${NEARBY_LOCATION_TYPE}`;
 
         const expectedRequestInit = {
-            headers: { 'x-rapidapi-host': 'wft-geo-db.p.rapidapi.com', 'x-rapidapi-key': '' },
+            headers: { 'x-rapidapi-host': 'wft-geo-db.p.rapidapi.com', 'x-rapidapi-key': 'test-geodb-key' },
             method: 'GET',
         };
 
