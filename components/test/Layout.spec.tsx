@@ -1,8 +1,9 @@
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import Layout from '../Layout';
 
-// next/head moves its children into the document head. Here they are simply rendered in place so they can be queried.
+// next/head moves its children into the document head. Here they are simply rendered in place, and React 19 then
+// hoists the <title> and the icon <link> into the document head itself.
 jest.mock('next/head', () => ({
     __esModule: true,
     default: ({ children }: any) => <>{children}</>,
@@ -15,35 +16,23 @@ jest.mock('../Seo', () => ({
 }));
 
 describe('Layout', () => {
-    let consoleErrorSpy: jest.SpyInstance;
-
-    beforeEach(() => {
-        // Layout renders a <body>. Inside the <div> that testing library renders into, React warns about that.
-        const originalConsoleError = console.error;
-        consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation((message, ...args) => {
-            if (typeof message === 'string' && message.includes('validateDOMNesting')) {
-                return;
-            }
-            originalConsoleError(message, ...args);
-        });
-    });
-
-    afterEach(() => consoleErrorSpy.mockRestore());
+    // The header is the first thing inside the element that Layout puts the page in.
+    const getPageElement = () => screen.getByTestId('header').parentElement as HTMLElement;
 
     it('should set the page title', () => {
-        const { container } = render(<Layout title={'Brishty - London weather'} />);
+        render(<Layout title={'Brishty - London weather'} />);
 
-        expect(container.querySelector('title')).toHaveTextContent('Brishty - London weather');
+        expect(document.querySelector('title')).toHaveTextContent('Brishty - London weather');
     });
 
     it('should add the favicon and the typeahead stylesheet', () => {
-        const { container } = render(<Layout />);
+        render(<Layout />);
 
-        expect(container.querySelector('link[rel="icon"]')).toHaveAttribute(
+        expect(document.querySelector('link[rel="icon"]')).toHaveAttribute(
             'href',
             '/images/brishty-logos/B-logos_white.png',
         );
-        expect(container.querySelector('link[rel="stylesheet"]')).toHaveAttribute(
+        expect(document.querySelector('link[rel="stylesheet"]')).toHaveAttribute(
             'href',
             'https://unpkg.com/react-bootstrap-typeahead/css/Typeahead.css',
         );
@@ -62,30 +51,30 @@ describe('Layout', () => {
     });
 
     it('should show the header, then the page content, then the footer', () => {
-        const { container } = render(
+        render(
             <Layout>
                 <main>Page content</main>
             </Layout>,
         );
 
-        const body = container.querySelector('body') as HTMLElement;
-        const parts = Array.from(body.children).map((part) => part.getAttribute('data-testid') ?? part.tagName);
+        const page = getPageElement();
+        const parts = Array.from(page.children).map((part) => part.getAttribute('data-testid') ?? part.tagName);
 
         expect(parts).toEqual(['header', 'MAIN', 'footer']);
-        expect(body).toHaveTextContent('Page content');
+        expect(page).toHaveTextContent('Page content');
     });
 
     it('should use a light grey background by default', () => {
-        const { container } = render(<Layout />);
+        render(<Layout />);
 
-        expect(container.querySelector('body')).toHaveClass('bg-gray-100');
+        expect(getPageElement()).toHaveClass('bg-gray-100');
     });
 
     it('should use the background it is given', () => {
-        const { container } = render(<Layout background={'bg-gray-800'} />);
+        render(<Layout background={'bg-gray-800'} />);
 
-        expect(container.querySelector('body')).toHaveClass('bg-gray-800');
-        expect(container.querySelector('body')).not.toHaveClass('bg-gray-100');
+        expect(getPageElement()).toHaveClass('bg-gray-800');
+        expect(getPageElement()).not.toHaveClass('bg-gray-100');
     });
 
     it('should work without children', () => {
