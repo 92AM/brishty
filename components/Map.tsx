@@ -120,7 +120,9 @@ const Map = ({
             {mapProps.displayPositionResetController && (
                 <MapControlsExecutor
                     controlName={'Reset Position'}
-                    controlClassName={'bg-gray-800 text-gray-100 rounded-xl p-2 text-base'}
+                    controlClassName={
+                        'bg-gray-800 text-gray-100 dark:bg-gray-100 dark:text-gray-800 rounded-xl p-2 text-base'
+                    }
                     renderPosition={{ position: 'bottomright' }}
                     mapPositionReset={{
                         resetMapPosition: [latitude, longitude],
@@ -131,7 +133,7 @@ const Map = ({
             {mapProps.displayDetailedWeatherExpandMapController && (
                 <MapControlsExecutor
                     controlName={'Expand Map'}
-                    controlClassName="bg-gray-800 text-gray-100 rounded-xl p-2 text-base"
+                    controlClassName="bg-gray-800 text-gray-100 dark:bg-gray-100 dark:text-gray-800 rounded-xl p-2 text-base"
                     renderPosition={{ position: 'bottomright' }}
                     executeMapExpandAction={() =>
                         executeExpandedMapSearch(
@@ -148,7 +150,9 @@ const Map = ({
             {mapProps.displayBasicMapExpandController && (
                 <MapControlsExecutor
                     controlName={'Expand Map'}
-                    controlClassName={'bg-gray-800 text-gray-100 rounded-xl p-2 text-base'}
+                    controlClassName={
+                        'bg-gray-800 text-gray-100 dark:bg-gray-100 dark:text-gray-800 rounded-xl p-2 text-base'
+                    }
                     renderPosition={{ position: 'bottomright' }}
                     executeMapExpandAction={() => getWindow().location.assign('/map/')}
                 />

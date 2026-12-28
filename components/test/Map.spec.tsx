@@ -332,6 +332,33 @@ describe('Map', () => {
             expect(executeExpandedMapSearchMock).not.toHaveBeenCalled();
         });
 
+        describe('the colour of the buttons', () => {
+            // [what the map props ask for, the button]
+            const buttons: [string, Partial<typeof mapProps>, string][] = [
+                ['the reset button', { displayPositionResetController: true }, 'Reset Position'],
+                ['the detailed expand button', { displayDetailedWeatherExpandMapController: true }, 'Expand Map'],
+                ['the basic expand button', { displayBasicMapExpandController: true }, 'Expand Map'],
+            ];
+
+            it.each(buttons)(
+                'should keep %s dark with light text in the light theme, as it always was',
+                (_n, props, name) => {
+                    renderMap({ mapProps: { ...mapProps, ...props } });
+
+                    expect(screen.getByRole('button', { name })).toHaveClass('bg-gray-800', 'text-gray-100');
+                },
+            );
+
+            it.each(buttons)(
+                'should turn %s light with dark text in the dark theme, to stand out from the dark map',
+                (_n, props, name) => {
+                    renderMap({ mapProps: { ...mapProps, ...props } });
+
+                    expect(screen.getByRole('button', { name })).toHaveClass('dark:bg-gray-100', 'dark:text-gray-800');
+                },
+            );
+        });
+
         it('should have both buttons when the map props ask for both', () => {
             const { container } = renderMap({
                 mapProps: {
@@ -372,6 +399,18 @@ describe('Map', () => {
 
             expect(pins.length).toBeGreaterThan(1);
             pins.forEach((pin) => expect(pin).toHaveClass('fill-[#1f2a37]', 'dark:fill-ink'));
+        });
+
+        it('should put a dark shadow round the pins in the dark theme, so the light pins stand out from the map', () => {
+            const { container } = renderMap({
+                mapProps: { ...mapProps, displayMarker: true },
+                nearbyLocationsForMap,
+            });
+
+            const pins = Array.from(container.querySelectorAll('.leaflet-marker-icon svg'));
+
+            expect(pins.length).toBeGreaterThan(1);
+            pins.forEach((pin) => expect(pin.getAttribute('class')).toContain('dark:[filter:drop-shadow('));
         });
 
         it('should show the name and temperature of the location when the marker is clicked', () => {
