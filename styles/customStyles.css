@@ -105,3 +105,15 @@
 .leaflet-container .leaflet-control-attribution a {
     @apply dark:text-link;
 }
+
+/*
+  Dark mode for the hint in the location search. The search library draws a second, see-through input over the real one,
+  to show the rest of the suggested text, and writes its colour on the element itself: black at 54%. On a dark page that
+  black text lands on the letters being typed and dims them, and the rest of the suggestion can hardly be seen. In dark
+  mode the hint is the light text colour of the page at 60%: drawn over the typed letters it keeps them light, and the
+  rest of the suggestion shows as a softer grey. `!important` is needed to beat the colour written on the element.
+  __tests__/dark-typeahead-styles.spec.ts checks this.
+*/
+.rbt-input-hint {
+    @apply dark:!text-ink/60;
+}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { classesOf, classStartingWith, glowLayers, isUniformLightGlow } from './glow';
 import { render } from '@testing-library/react';
 import {
     AboutSvg,
@@ -32,56 +33,41 @@ describe('SvgFactory', () => {
             expect(pin).toContain('viewBox="0 0 512 512"');
         });
 
-        it.each([
-            ['main', getMainLocationPinSvgIcon],
-            ['nearby', getNearbyLocationPinSvgIcon],
-        ])('should draw the %s location pin dark in the light theme and light in the dark theme', (_name, getPin) => {
-            const svg = new DOMParser().parseFromString(getPin(), 'image/svg+xml').documentElement;
-            const paths = Array.from(svg.querySelectorAll('path'));
-
-            // The colour is set once on the svg, by class, so the style sheet can change it with the theme. In the light
-            // theme it is the navy the pins always had; in the dark theme it is a light colour, as navy would vanish on
-            // the dark map.
-            const classes = (svg.getAttribute('class') ?? '').split(' ');
-            expect(classes).toEqual(expect.arrayContaining(['fill-[#1f2a37]', 'dark:fill-ink']));
-            expect(paths.length).toBeGreaterThan(0);
-            // a colour on a path itself would win over the one the svg gives, whatever the theme
-            expect(paths.filter((path) => path.hasAttribute('fill'))).toEqual([]);
-        });
-
         describe.each([
             ['main', getMainLocationPinSvgIcon],
             ['nearby', getNearbyLocationPinSvgIcon],
-        ])('the shadow around the %s location pin', (_name, getPin) => {
-            // Light pins on the dark map need an edge, or they blur into the roads and labels. It is a drop shadow of
-            // the shape of the pin, with no offset, so it is the same all the way round like a dark halo.
-            const classes = () =>
-                (new DOMParser().parseFromString(getPin(), 'image/svg+xml').documentElement.getAttribute('class') ?? '')
-                    .split(' ')
-                    .filter(Boolean);
-            const shadowClass = () => classes().find((name) => name.startsWith('dark:[filter:drop-shadow(')) as string;
-            // the shadows in the class, as [x offset, y offset, blur, colour]
-            const shadows = () =>
-                Array.from(shadowClass().matchAll(/drop-shadow\(([^_)]+)_([^_)]+)_([^_)]+)_(rgba\([^)]+\))\)/g)).map(
-                    (match) => match.slice(1, 5),
-                );
+        ])('the %s location pin', (_name, getPin) => {
+            const svg = () => new DOMParser().parseFromString(getPin(), 'image/svg+xml').documentElement;
+            const classes = () => classesOf(svg());
+            const glowClass = () => classStartingWith(classes(), 'dark:[filter:drop-shadow(') as string;
 
-            it('should only be there in the dark theme', () => {
-                expect(shadowClass()).toBeDefined();
-                // nothing that works in the light theme too: every filter or shadow class starts with dark:
+            it('should be dark navy blue, in the light theme and in the dark theme', () => {
+                // The colour is set once on the svg, by class, and the paths inherit it
+                expect(classes()).toContain('fill-navy');
+                expect(Array.from(svg().querySelectorAll('path')).length).toBeGreaterThan(0);
+                // a colour on a path itself would win over the one the svg gives
+                expect(Array.from(svg().querySelectorAll('path')).filter((path) => path.hasAttribute('fill'))).toEqual(
+                    [],
+                );
+            });
+
+            it('should never turn white: no other fill for the dark theme, only a glow', () => {
+                expect(
+                    classes().filter((name) => /^(dark:)?(fill|stroke)-/.test(name) && name !== 'fill-navy'),
+                ).toEqual([]);
+            });
+
+            it('should have a glow in the dark theme only', () => {
+                expect(glowClass()).toBeDefined();
+                // every filter or shadow class starts with dark:, so nothing changes in the light theme
                 expect(classes().filter((name) => /filter|shadow/.test(name) && !name.startsWith('dark:'))).toEqual([]);
             });
 
-            it('should be uniform: the same on every side, as it has no offset', () => {
-                expect(shadows().length).toBeGreaterThanOrEqual(1);
-                shadows().forEach(([x, y]) => expect([x, y]).toEqual(['0', '0']));
-            });
-
-            it('should be dark, and bigger than nothing, so that it shows round a light pin', () => {
-                shadows().forEach(([, , blur, colour]) => {
-                    expect(parseFloat(blur)).toBeGreaterThan(0);
-                    expect(colour).toMatch(/^rgba\(0,0,0,0\.\d+\)$/);
-                });
+            it('should have a glow that is white or light grey, the same on every side, and big enough to see', () => {
+                // The navy pin needs lifting off the dark map. A drop shadow of the shape of the pin with no offset
+                // is a halo, so it is the same all the way round.
+                expect(glowLayers(glowClass()).length).toBeGreaterThanOrEqual(2);
+                expect(isUniformLightGlow(glowLayers(glowClass()))).toBe(true);
             });
         });
 

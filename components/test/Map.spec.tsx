@@ -1,4 +1,5 @@
 import React from 'react';
+import { classesOf, classStartingWith, glowLayers, isUniformLightGlow } from './glow';
 import { fireEvent, render, screen } from '@testing-library/react';
 import L from 'leaflet';
 import MapComponent from '../Map';
@@ -339,24 +340,35 @@ describe('Map', () => {
                 ['the detailed expand button', { displayDetailedWeatherExpandMapController: true }, 'Expand Map'],
                 ['the basic expand button', { displayBasicMapExpandController: true }, 'Expand Map'],
             ];
+            const button = (props: Partial<typeof mapProps>, name: string) => {
+                renderMap({ mapProps: { ...mapProps, ...props } });
+                return screen.getByRole('button', { name });
+            };
+
+            it.each(buttons)('should make %s dark navy blue with light text, in both themes', (_n, props, name) => {
+                expect(button(props, name)).toHaveClass('bg-navy', 'text-gray-100');
+            });
+
+            it.each(buttons)('should never make %s white or light, in either theme', (_n, props, name) => {
+                // no colour for the dark theme at all: the button stays navy, and only gets a glow
+                expect(classesOf(button(props, name)).filter((c) => /^dark:(bg|text|border)-/.test(c))).toEqual([]);
+            });
 
             it.each(buttons)(
-                'should keep %s dark with light text in the light theme, as it always was',
+                'should give %s a white or light grey glow in the dark theme, the same on every side',
                 (_n, props, name) => {
-                    renderMap({ mapProps: { ...mapProps, ...props } });
+                    const glow = classStartingWith(classesOf(button(props, name)), 'dark:shadow-[') as string;
 
-                    expect(screen.getByRole('button', { name })).toHaveClass('bg-gray-800', 'text-gray-100');
+                    expect(glow).toBeDefined();
+                    expect(isUniformLightGlow(glowLayers(glow))).toBe(true);
                 },
             );
 
-            it.each(buttons)(
-                'should turn %s light with dark text in the dark theme, to stand out from the dark map',
-                (_n, props, name) => {
-                    renderMap({ mapProps: { ...mapProps, ...props } });
-
-                    expect(screen.getByRole('button', { name })).toHaveClass('dark:bg-gray-100', 'dark:text-gray-800');
-                },
-            );
+            it.each(buttons)('should leave %s without a glow in the light theme', (_n, props, name) => {
+                expect(
+                    classesOf(button(props, name)).filter((c) => /shadow/.test(c) && !c.startsWith('dark:')),
+                ).toEqual([]);
+            });
         });
 
         it('should have both buttons when the map props ask for both', () => {
@@ -389,28 +401,31 @@ describe('Map', () => {
             );
         });
 
-        it('should draw the pins light in the dark theme, as dark pins would vanish on the dark map', () => {
-            const { container } = renderMap({
-                mapProps: { ...mapProps, displayMarker: true },
-                nearbyLocationsForMap,
+        describe('the pins', () => {
+            const pins = () => {
+                const { container } = renderMap({
+                    mapProps: { ...mapProps, displayMarker: true },
+                    nearbyLocationsForMap,
+                });
+                return Array.from(container.querySelectorAll('.leaflet-marker-icon svg'));
+            };
+
+            it('should be dark navy blue in both themes, and never white', () => {
+                expect(pins().length).toBeGreaterThan(1);
+                pins().forEach((pin) => {
+                    expect(pin).toHaveClass('fill-navy');
+                    expect(classesOf(pin).filter((c) => /^dark:(fill|stroke)-/.test(c))).toEqual([]);
+                });
             });
 
-            const pins = Array.from(container.querySelectorAll('.leaflet-marker-icon svg'));
+            it('should have a white or light grey glow in the dark theme, so they lift off the map', () => {
+                pins().forEach((pin) => {
+                    const glow = classStartingWith(classesOf(pin), 'dark:[filter:drop-shadow(') as string;
 
-            expect(pins.length).toBeGreaterThan(1);
-            pins.forEach((pin) => expect(pin).toHaveClass('fill-[#1f2a37]', 'dark:fill-ink'));
-        });
-
-        it('should put a dark shadow round the pins in the dark theme, so the light pins stand out from the map', () => {
-            const { container } = renderMap({
-                mapProps: { ...mapProps, displayMarker: true },
-                nearbyLocationsForMap,
+                    expect(glow).toBeDefined();
+                    expect(isUniformLightGlow(glowLayers(glow))).toBe(true);
+                });
             });
-
-            const pins = Array.from(container.querySelectorAll('.leaflet-marker-icon svg'));
-
-            expect(pins.length).toBeGreaterThan(1);
-            pins.forEach((pin) => expect(pin.getAttribute('class')).toContain('dark:[filter:drop-shadow('));
         });
 
         it('should show the name and temperature of the location when the marker is clicked', () => {
@@ -483,14 +498,26 @@ describe('Map', () => {
             expect(screen.getByText('1.2 miles away')).toBeInTheDocument();
         });
 
-        it('should show the "View Weather >" button so that it stands out from the dark pop-up in the dark theme', () => {
-            const { container } = renderMap({ nearbyLocationsForMap });
-            fireEvent.click(nearbyMarkerIcons(container)[1]);
+        describe('the "View Weather >" button in the pop-up', () => {
+            const popupButton = () => {
+                const { container } = renderMap({ nearbyLocationsForMap });
+                fireEvent.click(nearbyMarkerIcons(container)[1]);
+                return screen.getByRole('button', { name: /View Weather >/ });
+            };
 
-            expect(screen.getByRole('button', { name: /View Weather >/ })).toHaveClass(
-                'dark:bg-gray-600',
-                'dark:border-gray-600',
-            );
+            it('should be dark navy blue with light text in both themes, like the other buttons on the map', () => {
+                const button = popupButton();
+
+                expect(button).toHaveClass('bg-navy', 'border-navy', 'text-gray-100');
+                expect(classesOf(button).filter((c) => /^dark:(bg|text|border)-/.test(c))).toEqual([]);
+            });
+
+            it('should have a white or light grey glow in the dark theme, so it lifts off the dark pop-up', () => {
+                const glow = classStartingWith(classesOf(popupButton()), 'dark:shadow-[') as string;
+
+                expect(glow).toBeDefined();
+                expect(isUniformLightGlow(glowLayers(glow))).toBe(true);
+            });
         });
 
         it('should load the weather of a nearby location when "View Weather >" is clicked', () => {

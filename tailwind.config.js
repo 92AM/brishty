@@ -1,4 +1,4 @@
-const { DARK_VARIANT_SELECTORS, themeStyles, tailwindColours } = require('./theme/tokens');
+const { DARK_VARIANT_SELECTORS, NAVY, themeStyles, tailwindColours } = require('./theme/tokens');
 
 module.exports = {
   content: ['./pages/**/*.{js,ts,jsx,tsx}', './components/**/*.{js,ts,jsx,tsx}'],
@@ -13,7 +13,7 @@ module.exports = {
   theme: {
     extend: {
       // named colours that follow the theme: bg-surface, text-ink, border-line ...
-      colors: tailwindColours(),
+      colors: { ...tailwindColours(), navy: NAVY },
       backgroundImage: theme => ({
         'landscape': "url('/images/landscape.jpg')",
       }),
