@@ -1,41 +1,18 @@
-import fs from 'fs';
-import path from 'path';
-import postcss, { Declaration, Root, Rule } from 'postcss';
-import tailwindcss from 'tailwindcss';
-import tailwindConfig from '../tailwind.config';
+import { Root } from 'postcss';
+import {
+    compileCustomStyles,
+    darkDeclarations,
+    IF_DARK_WAS_CHOSEN,
+    IF_DEVICE_IS_DARK,
+    selectorsOf,
+} from './helpers/customStyles';
 
 /**
  * Leaflet draws the zoom buttons, the layers menu, the pop-ups and the credit line itself, and its own style sheet makes
  * them white. styles/customStyles.css gives them a dark look. The rules are written with Tailwind's `dark:`, so they only
- * apply in dark mode and the light theme stays as Leaflet draws it. CSS is not applied in Jest, so the style sheet is
- * compiled the way the build does it, and the rules that come out are checked.
+ * apply in dark mode and the light theme stays as Leaflet draws it. The style sheet is compiled the way the build does it
+ * (see helpers/customStyles.ts), and the rules that come out are checked.
  */
-
-const IF_DEVICE_IS_DARK = ':not([data-theme="light"] *)';
-const IF_DARK_WAS_CHOSEN = ':is([data-theme="dark"] *)';
-
-const compile = async (): Promise<Root> => {
-    const css = fs.readFileSync(path.join(__dirname, '../styles/customStyles.css'), 'utf8');
-    // there are no class names to find in this test, so there is nothing for Tailwind to scan
-    const config = { ...tailwindConfig, content: [{ raw: '', extension: 'html' }] };
-    const result = await postcss([tailwindcss(config as any)]).process(css, { from: undefined });
-    return postcss.parse(result.css);
-};
-
-const selectorsOf = (rule: Rule): string[] => rule.selectors.map((selector) => selector.trim());
-
-/** The declarations of the rules that apply to this selector, in dark mode, in the given way of being dark. */
-const darkDeclarations = (root: Root, selector: string, suffix: string): Record<string, string> => {
-    const declarations: Record<string, string> = {};
-    root.walkRules((rule) => {
-        if (selectorsOf(rule).includes(`${selector}${suffix}`)) {
-            rule.walkDecls((declaration: Declaration) => {
-                declarations[declaration.prop] = declaration.value;
-            });
-        }
-    });
-    return declarations;
-};
 
 const usesColour = (value: string | undefined, token: string) => (value ?? '').includes(`var(--color-${token})`);
 
@@ -66,7 +43,7 @@ describe('dark mode styles of the map', () => {
     let root: Root;
 
     beforeAll(async () => {
-        root = await compile();
+        root = await compileCustomStyles();
     });
 
     describe.each([
@@ -76,14 +53,14 @@ describe('dark mode styles of the map', () => {
         it.each(DARK_LOOK)(
             'should draw %s in the dark theme with its %s as the %s colour',
             (selector, property, token) => {
-                expect(usesColour(darkDeclarations(root, selector, suffix)[property], token)).toBe(true);
+                expect(usesColour(darkDeclarations(root, selector, suffix)[property]?.value, token)).toBe(true);
             },
         );
 
         it('should turn the icon of the layers menu white, as it is a dark picture', () => {
             const toggle = darkDeclarations(root, '.leaflet-control-layers-toggle', suffix);
 
-            expect(toggle['--tw-invert']).toEqual('invert(100%)');
+            expect(toggle['--tw-invert']?.value).toEqual('invert(100%)');
         });
     });
 

@@ -121,7 +121,7 @@ const Map = ({
                 <MapControlsExecutor
                     controlName={'Reset Position'}
                     controlClassName={
-                        'bg-gray-800 text-gray-100 dark:bg-gray-100 dark:text-gray-800 rounded-xl p-2 text-base'
+                        'bg-navy text-gray-100 rounded-xl p-2 text-base dark:shadow-[0_0_0_1px_rgba(255,255,255,0.35),0_0_14px_2px_rgba(255,255,255,0.5)]'
                     }
                     renderPosition={{ position: 'bottomright' }}
                     mapPositionReset={{
@@ -133,7 +133,7 @@ const Map = ({
             {mapProps.displayDetailedWeatherExpandMapController && (
                 <MapControlsExecutor
                     controlName={'Expand Map'}
-                    controlClassName="bg-gray-800 text-gray-100 dark:bg-gray-100 dark:text-gray-800 rounded-xl p-2 text-base"
+                    controlClassName="bg-navy text-gray-100 rounded-xl p-2 text-base dark:shadow-[0_0_0_1px_rgba(255,255,255,0.35),0_0_14px_2px_rgba(255,255,255,0.5)]"
                     renderPosition={{ position: 'bottomright' }}
                     executeMapExpandAction={() =>
                         executeExpandedMapSearch(
@@ -151,7 +151,7 @@ const Map = ({
                 <MapControlsExecutor
                     controlName={'Expand Map'}
                     controlClassName={
-                        'bg-gray-800 text-gray-100 dark:bg-gray-100 dark:text-gray-800 rounded-xl p-2 text-base'
+                        'bg-navy text-gray-100 rounded-xl p-2 text-base dark:shadow-[0_0_0_1px_rgba(255,255,255,0.35),0_0_14px_2px_rgba(255,255,255,0.5)]'
                     }
                     renderPosition={{ position: 'bottomright' }}
                     executeMapExpandAction={() => getWindow().location.assign('/map/')}
@@ -204,7 +204,7 @@ const Map = ({
                                             <br />
                                             <button
                                                 className={
-                                                    'p-1 text-gray-100 bg-gray-800 dark:bg-gray-600 mt-3 text-base rounded-xl border border-gray-800 dark:border-gray-600'
+                                                    'p-1 text-gray-100 bg-navy mt-3 text-base rounded-xl border border-navy dark:shadow-[0_0_0_1px_rgba(255,255,255,0.35),0_0_14px_2px_rgba(255,255,255,0.5)]'
                                                 }
                                                 onClick={() =>
                                                     onClickLoadNearbyLocationWeather(

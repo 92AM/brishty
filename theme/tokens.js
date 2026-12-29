@@ -34,6 +34,13 @@ const COLOURS = {
 };
 
 /**
+ * The dark navy blue of the things drawn on the map: the pins, the buttons, the index of the rain colours. It is the
+ * same in the light theme and the dark theme, so it is not one of the named colours above, which follow the theme.
+ * In the dark theme these things do not change colour, they get a white or light grey glow to lift them off the map.
+ */
+const NAVY = '#13294b';
+
+/**
  * "Dark" for Tailwind's `dark:` variant: the device is set to dark and the visitor did not choose light, or the
  * visitor chose dark. The same two cases as the colour variables below, so they always agree.
  */
@@ -72,4 +79,4 @@ const themeStyles = () => {
 const tailwindColours = () =>
     Object.fromEntries(Object.keys(COLOURS).map((name) => [name, `rgb(var(--color-${name}) / <alpha-value>)`]));
 
-module.exports = { COLOURS, DARK_VARIANT_SELECTORS, themeStyles, tailwindColours, toChannels };
+module.exports = { COLOURS, DARK_VARIANT_SELECTORS, NAVY, themeStyles, tailwindColours, toChannels };

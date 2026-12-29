@@ -1,6 +1,6 @@
 import colors from 'tailwindcss/colors';
 import tailwindConfig from '../tailwind.config';
-import { COLOURS, DARK_VARIANT_SELECTORS, themeStyles, toChannels } from '../theme/tokens';
+import { COLOURS, DARK_VARIANT_SELECTORS, NAVY, themeStyles, toChannels } from '../theme/tokens';
 
 /**
  * The colours of the site are a small set of named colours (`bg-surface`, `text-ink`, ...), each with a light and a
@@ -151,5 +151,27 @@ describe('the Tailwind config', () => {
 
     it('should add the colour variables to the page', () => {
         expect(tailwindConfig.plugins).toHaveLength(1);
+    });
+});
+
+describe('the navy of the map overlays', () => {
+    // The pins, the buttons and the index on the map are all this navy blue, in the light theme and in the dark theme.
+    const [red, green, blue] = toChannels(NAVY).split(' ').map(Number);
+
+    it('should be offered by Tailwind as navy: bg-navy, fill-navy, border-navy', () => {
+        expect((tailwindConfig.theme.extend as any).colors.navy).toEqual(NAVY);
+    });
+
+    it('should be a navy blue, and not the black it replaces', () => {
+        // clearly more blue than red or green, as black and dark grey are not
+        expect(blue).toBeGreaterThanOrEqual(red * 2);
+        expect(blue - green).toBeGreaterThanOrEqual(25);
+        expect(NAVY.toLowerCase()).not.toEqual('#1f2937');
+    });
+
+    it('should still be dark enough for white text, and for the light grey small print', () => {
+        expect(contrastRatio('#ffffff', NAVY)).toBeGreaterThanOrEqual(12);
+        expect(contrastRatio(colors.gray[100], NAVY)).toBeGreaterThanOrEqual(10);
+        expect(contrastRatio(colors.gray[300], NAVY)).toBeGreaterThanOrEqual(7);
     });
 });

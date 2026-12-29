@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import MapLegend from '../MapLegend';
+import { classesOf } from './glow';
 
 // The numbers shown under a legend title, in display order.
 const scaleFor = (title: string) =>
@@ -9,6 +10,30 @@ const scaleFor = (title: string) =>
     );
 
 describe('MapLegend', () => {
+    describe('the colour of the index', () => {
+        const card = (container: HTMLElement) => container.firstElementChild as HTMLElement;
+
+        it('should be dark navy blue with light text, in the light theme and in the dark theme', () => {
+            const { container } = render(<MapLegend />);
+
+            expect(card(container)).toHaveClass('bg-navy/95', 'text-white');
+        });
+
+        it('should never be white or follow the theme: no colour for the dark theme, and no theme colours', () => {
+            const { container } = render(<MapLegend />);
+
+            expect(
+                classesOf(card(container)).filter((c) => /^dark:/.test(c) || /^(bg|text)-(surface|ink|page)/.test(c)),
+            ).toEqual([]);
+        });
+
+        it('should write the small print in light grey, which is readable on navy', () => {
+            render(<MapLegend />);
+
+            expect(screen.getByText('Satellite data, a few hours old')).toHaveClass('text-gray-300');
+        });
+    });
+
     it('should only show the legend of the one weather layer there is, precipitation', () => {
         const { container } = render(<MapLegend />);
 

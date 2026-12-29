@@ -1,13 +1,11 @@
 import React from 'react';
 
-// The pins get their colour from a class on the svg, which the paths inherit, so that it can follow the theme: the navy
-// the pins always had in the light theme, and a light colour in the dark theme, where navy would vanish on the dark map.
-// In the dark theme they also get a dark halo: three drop shadows of the shape of the pin (close, middle and wide) with
-// no offset, so the shadow is the same all the way round. It gives the light pin an edge, so that it does not blur into
-// the roads and labels around it.
+// The pins are dark navy blue in the light theme and in the dark theme: the colour is on the svg, as a class, and the paths
+// inherit it. In the dark theme they also get a glow in white and light grey, to lift them off the dark map: three drop
+// shadows of the shape of the pin (close, middle and wide) with no offset, so it is the same all the way round.
 export const getMainLocationPinSvgIcon = () => {
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" class="fill-[#1f2a37] dark:fill-ink dark:[filter:drop-shadow(0_0_2px_rgba(0,0,0,0.95))_drop-shadow(0_0_5px_rgba(0,0,0,0.8))_drop-shadow(0_0_9px_rgba(0,0,0,0.5))]" viewBox="0 0 512 512">\n' +
+        '<svg xmlns="http://www.w3.org/2000/svg" class="fill-navy dark:[filter:drop-shadow(0_0_2px_rgba(255,255,255,0.9))_drop-shadow(0_0_5px_rgba(255,255,255,0.6))_drop-shadow(0_0_9px_rgba(226,232,240,0.4))]" viewBox="0 0 512 512">\n' +
         '    <path d="M256 0C156.698 0 76 80.7 76 180c0 33.6 9.302 66.301 27.001 94.501l140.797 230.414c2.402 3.9 6.002 6.301 10.203 6.901 5.698.899 12.001-1.5 15.3-7.2l141.2-232.516C427.299 244.501 436 212.401 436 180 436 80.7 355.302 0 256 0zm0 270c-50.398 0-90-40.8-90-90 0-49.501 40.499-90 90-90s90 40.499 90 90c0 48.9-39.001 90-90 90z"/>\n' +
         '    <path d="M256 0v90c49.501 0 90 40.499 90 90 0 48.9-39.001 90-90 90v241.991c5.119.119 10.383-2.335 13.3-7.375L410.5 272.1c16.799-27.599 25.5-59.699 25.5-92.1C436 80.7 355.302 0 256 0z"/>\n' +
         '</svg>'
@@ -16,7 +14,7 @@ export const getMainLocationPinSvgIcon = () => {
 
 export const getNearbyLocationPinSvgIcon = () => {
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" class="fill-[#1f2a37] dark:fill-ink dark:[filter:drop-shadow(0_0_2px_rgba(0,0,0,0.95))_drop-shadow(0_0_5px_rgba(0,0,0,0.8))_drop-shadow(0_0_9px_rgba(0,0,0,0.5))]" viewBox="0 0 512 512">\n' +
+        '<svg xmlns="http://www.w3.org/2000/svg" class="fill-navy dark:[filter:drop-shadow(0_0_2px_rgba(255,255,255,0.9))_drop-shadow(0_0_5px_rgba(255,255,255,0.6))_drop-shadow(0_0_9px_rgba(226,232,240,0.4))]" viewBox="0 0 512 512">\n' +
         '  <path d="M256 103.278c-39.429 0-71.505 32.077-71.505 71.505 0 39.429 32.077 71.505 71.505 71.505s71.505-32.077 71.505-71.505-32.076-71.505-71.505-71.505z"/>\n' +
         '  <path d="M256 0C158.107 0 78.465 79.642 78.465 177.535c0 40.042 28.089 106.034 83.486 196.143 40.502 65.88 81.577 121.48 81.987 122.033L256 512l12.062-16.289c.41-.553 41.485-56.153 81.987-122.033 55.397-90.109 83.486-156.101 83.486-196.143C433.535 79.642 353.893 0 256 0zm0 276.306c-55.98 0-101.522-45.543-101.522-101.522 0-55.98 45.543-101.522 101.522-101.522s101.522 45.543 101.522 101.522c0 55.979-45.542 101.522-101.522 101.522z"/>\n' +
         '</svg>\n'
