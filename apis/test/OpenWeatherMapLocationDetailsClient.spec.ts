@@ -18,4 +18,13 @@ describe('openWeatherMapLocationDetailsClient', () => {
         expect(result).toEqual(WEATHER_OF_A_LOCATION_CLIENT_RESPONSE_MOCK);
         expect(fetchResponseFromClientOrCacheMock).toHaveBeenCalledWith(expectedUrl, 600000);
     });
+
+    it('should say why OpenWeatherMap refused the request, without giving away the API key', async () => {
+        fetchResponseFromClientOrCacheMock.mockResolvedValue({ cod: 401, message: 'Invalid API key.' });
+
+        const failure = await openWeatherMapLocationDetailsClient('London').catch((error: Error) => error);
+
+        expect(failure).toEqual(new Error('OpenWeatherMap request for London failed: 401 Invalid API key.'));
+        expect((failure as Error).message).not.toContain('test-openweather-key');
+    });
 });

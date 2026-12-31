@@ -1,4 +1,5 @@
 import React from 'react';
+import { GetServerSideProps } from 'next';
 import { LocationCurrentWeather } from '../../interfaces';
 import PageContentWrapper from '../../components/PageContentWrapper';
 import TopLocationsWeatherPreviews from '../../components/TopLocationsWeatherPreviews';
@@ -24,10 +25,11 @@ const WorldWeather = ({ worldTopLocationsWeathers }: WorldWeatherProps) => {
     );
 };
 
-WorldWeather.getInitialProps = async () => {
-    return {
+// Server only: the OpenWeather key is not sent to the browser.
+export const getServerSideProps: GetServerSideProps<WorldWeatherProps> = async () => ({
+    props: {
         worldTopLocationsWeathers: await getCurrentWeatherOfLocations(MORE_WORLD_TOP_SEARCH_LOCATIONS),
-    };
-};
+    },
+});
 
 export default WorldWeather;

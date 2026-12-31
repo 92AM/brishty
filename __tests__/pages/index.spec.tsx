@@ -1,7 +1,8 @@
 import React from 'react';
+import { GetServerSidePropsContext } from 'next';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import IndexPage from '../../pages/index';
+import IndexPage, { getServerSideProps } from '../../pages/index';
 import { getCurrentWeatherOfLocations } from '../../services/WeatherDetailsService';
 import { validateAndExecuteSearch } from '../../services/SearchService';
 import { MapLoader } from '../../components/MapLoader';
@@ -43,8 +44,12 @@ describe('Index page', () => {
         delete (window as any).PAGE_MODEL;
     });
 
-    describe('getInitialProps', () => {
+    describe('getServerSideProps', () => {
+        const loadProps = () => getServerSideProps({} as GetServerSidePropsContext);
+        let consoleError: jest.SpyInstance;
+
         beforeEach(() => {
+            consoleError = jest.spyOn(console, 'error').mockImplementation(() => undefined);
             getCurrentWeatherOfLocationsMock.mockImplementation(async (locations: string[]) => {
                 if (locations === UK_TOP_SEARCH_LOCATIONS) return UK_WEATHER;
                 if (locations === EUROPEAN_TOP_SEARCH_LOCATIONS) return EUROPE_WEATHER;
@@ -53,39 +58,50 @@ describe('Index page', () => {
             });
         });
 
-        it('should load the weather of the top UK, European and rest of the world locations', async () => {
-            const props = await IndexPage.getInitialProps();
+        afterEach(() => consoleError.mockRestore());
 
-            expect(props).toEqual({
-                ukTopLocationsWeathers: UK_WEATHER,
-                europeTopLocationsWeathers: EUROPE_WEATHER,
-                worldTopLocationWeathers: WORLD_WEATHER,
+        it('should load the weather on the server only, where the API key is', () => {
+            // getInitialProps also runs in the browser when the visitor follows a link, and the key is not there.
+            expect((IndexPage as any).getInitialProps).toBeUndefined();
+        });
+
+        it('should load the weather of the top UK, European and rest of the world locations', async () => {
+            const result = await loadProps();
+
+            expect(result).toStrictEqual({
+                props: {
+                    ukTopLocationsWeathers: UK_WEATHER,
+                    europeTopLocationsWeathers: EUROPE_WEATHER,
+                    worldTopLocationWeathers: WORLD_WEATHER,
+                },
             });
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledTimes(3);
         });
 
-        it('should return notFound when the weather of every region cannot be loaded', async () => {
+        it('should still show the page, not a 404, when the weather of every region cannot be loaded', async () => {
             getCurrentWeatherOfLocationsMock.mockRejectedValue(new Error('OpenWeatherMap is down'));
 
-            const props = await IndexPage.getInitialProps();
+            const result = await loadProps();
 
-            expect(props).toEqual({ notFound: true });
+            expect(result).toStrictEqual({ props: {} });
         });
 
-        it('should still show the other regions when the weather of one region cannot be loaded', async () => {
+        it('should leave out a region that cannot be loaded and log why', async () => {
+            const failure = new Error('rate limit');
             getCurrentWeatherOfLocationsMock.mockImplementation(async (locations: string[]) => {
                 if (locations === UK_TOP_SEARCH_LOCATIONS) return UK_WEATHER;
-                if (locations === EUROPEAN_TOP_SEARCH_LOCATIONS) throw new Error('GeoDB rate limit');
+                if (locations === EUROPEAN_TOP_SEARCH_LOCATIONS) throw failure;
                 return WORLD_WEATHER;
             });
 
-            const props = await IndexPage.getInitialProps();
+            const result = await loadProps();
 
-            expect(props).toEqual({
-                ukTopLocationsWeathers: UK_WEATHER,
-                europeTopLocationsWeathers: undefined,
-                worldTopLocationWeathers: WORLD_WEATHER,
+            // Next.js fails the request on a prop that is undefined, so the key must be absent.
+            expect(result).toStrictEqual({
+                props: { ukTopLocationsWeathers: UK_WEATHER, worldTopLocationWeathers: WORLD_WEATHER },
             });
+            expect(consoleError).toHaveBeenCalledTimes(1);
+            expect(consoleError).toHaveBeenCalledWith('Could not load the Europe forecasts for the home page', failure);
         });
     });
 
@@ -168,9 +184,7 @@ describe('Index page', () => {
         });
 
         it('should still show the search and the map when the data could not be loaded', () => {
-            // This is what getInitialProps hands to the page when something failed: Next.js only treats notFound
-            // as a 404 in getStaticProps and getServerSideProps, so the page renders without any data.
-            const { getByText, queryByText, getByTestId } = renderPage(<IndexPage {...({ notFound: true } as any)} />);
+            const { getByText, queryByText, getByTestId } = renderPage(<IndexPage />);
 
             expect(getByText('Search for your favourite location!')).toBeInTheDocument();
             expect(getByTestId('map-loader')).toBeInTheDocument();

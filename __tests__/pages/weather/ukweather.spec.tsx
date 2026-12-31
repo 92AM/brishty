@@ -1,5 +1,6 @@
 import React from 'react';
-import UkWeather from '../../../pages/weather/ukweather';
+import { GetServerSidePropsContext } from 'next';
+import UkWeather, { getServerSideProps } from '../../../pages/weather/ukweather';
 import { getCurrentWeatherOfLocations } from '../../../services/WeatherDetailsService';
 import { MORE_UK_TOP_SEARCH_LOCATIONS } from '../../../utility/StaticLocationsFactory';
 import { LONDON_CURRENT_WEATHER, PARIS_CURRENT_WEATHER } from '../fixtures';
@@ -25,21 +26,27 @@ const UK_WEATHER = [
 describe('UK weather page', () => {
     beforeEach(() => jest.clearAllMocks());
 
-    describe('getInitialProps', () => {
+    describe('getServerSideProps', () => {
+        const loadProps = () => getServerSideProps({} as GetServerSidePropsContext);
+
+        it('should load the weather on the server only, where the API key is', () => {
+            expect((UkWeather as any).getInitialProps).toBeUndefined();
+        });
+
         it('should load the weather of the top UK locations', async () => {
             getCurrentWeatherOfLocationsMock.mockResolvedValue(UK_WEATHER);
 
-            const props = await UkWeather.getInitialProps();
+            const result = await loadProps();
 
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledTimes(1);
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledWith(MORE_UK_TOP_SEARCH_LOCATIONS);
-            expect(props).toEqual({ ukTopLocationsWeathers: UK_WEATHER });
+            expect(result).toStrictEqual({ props: { ukTopLocationsWeathers: UK_WEATHER } });
         });
 
         it('should fail when the weather cannot be loaded, so Next.js shows the error page', async () => {
             getCurrentWeatherOfLocationsMock.mockRejectedValue(new Error('OpenWeatherMap is down'));
 
-            await expect(UkWeather.getInitialProps()).rejects.toThrow('OpenWeatherMap is down');
+            await expect(loadProps()).rejects.toThrow('OpenWeatherMap is down');
         });
     });
 

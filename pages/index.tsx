@@ -1,3 +1,4 @@
+import { GetServerSideProps } from 'next';
 import Layout from '../components/Layout';
 import React, { useEffect } from 'react';
 import PageContentWrapper from '../components/PageContentWrapper';
@@ -70,26 +71,25 @@ const IndexPage = ({
     );
 };
 
-IndexPage.getInitialProps = async () => {
-    // Each region is loaded on its own, so one that fails (e.g. a rate limit) does not hide the others.
-    const [uk, europe, world] = await Promise.allSettled([
-        getCurrentWeatherOfLocations(UK_TOP_SEARCH_LOCATIONS),
-        getCurrentWeatherOfLocations(EUROPEAN_TOP_SEARCH_LOCATIONS),
-        getCurrentWeatherOfLocations(REST_OF_WORLD_TOP_SEARCH_LOCATIONS),
-    ]);
-    const valueOf = (result: PromiseSettledResult<LocationCurrentWeather[]>) =>
-        result.status === 'fulfilled' ? result.value : undefined;
-
-    if ([uk, europe, world].every((result) => result.status === 'rejected')) {
-        return {
-            notFound: true,
-        };
-    }
-    return {
-        ukTopLocationsWeathers: valueOf(uk),
-        europeTopLocationsWeathers: valueOf(europe),
-        worldTopLocationWeathers: valueOf(world),
+// Server only, also when the visitor follows a link to this page: the OpenWeather key is not sent to the browser.
+export const getServerSideProps: GetServerSideProps<IndexPageProps> = async () => {
+    // A region that fails is left out, as Next.js does not accept undefined props.
+    const props: IndexPageProps = {};
+    const loadRegion = async (region: string, key: keyof IndexPageProps, locations: string[]) => {
+        try {
+            props[key] = await getCurrentWeatherOfLocations(locations);
+        } catch (error) {
+            console.error(`Could not load the ${region} forecasts for the home page`, error);
+        }
     };
+
+    await Promise.all([
+        loadRegion('UK', 'ukTopLocationsWeathers', UK_TOP_SEARCH_LOCATIONS),
+        loadRegion('Europe', 'europeTopLocationsWeathers', EUROPEAN_TOP_SEARCH_LOCATIONS),
+        loadRegion('World', 'worldTopLocationWeathers', REST_OF_WORLD_TOP_SEARCH_LOCATIONS),
+    ]);
+
+    return { props };
 };
 
 export default IndexPage;
