@@ -46,56 +46,108 @@
 }
 
 /*
-  Dark mode for the parts of the map that Leaflet draws itself: the zoom buttons, the layers menu, the pop-ups and the
-  credit line. Leaflet's own style sheet makes them white. These rules are written with `dark:`, so they only apply in
-  dark mode (the device is dark and the visitor did not choose light, or the visitor chose dark; see theme/tokens.js)
-  and the light theme stays exactly as Leaflet draws it. __tests__/dark-map-styles.spec.ts checks that.
+  The controls on the map are one matching set, in both themes: the zoom buttons and the layers menu that Leaflet draws,
+  and our expand and reset buttons (MapControlsExecutor puts them in a .leaflet-bar, like the zoom buttons). Dark navy
+  with white icons, the same size and corners; only the lift changes: a soft shadow in light, a light glow in dark.
+  The selectors name .leaflet-container and .leaflet-control to win over Leaflet's own rules, such as those for touch
+  screens, whichever style sheet loads last. __tests__/map-control-styles.spec.ts checks this.
+*/
+.leaflet-container .leaflet-control.leaflet-bar,
+.leaflet-container .leaflet-control.leaflet-control-layers {
+    @apply bg-navy text-white;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 7px rgba(0, 0, 0, 0.3);
+    @apply dark:shadow-[0_0_0_1px_rgba(255,255,255,0.4),0_0_7px_rgba(255,255,255,0.22)];
+}
+
+.leaflet-container .leaflet-control.leaflet-bar a,
+.leaflet-container .leaflet-control.leaflet-bar button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    border: 0;
+    cursor: pointer;
+    @apply bg-navy text-white;
+}
+
+.leaflet-container .leaflet-control.leaflet-bar > a + a,
+.leaflet-container .leaflet-control.leaflet-bar > button + button {
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.leaflet-container .leaflet-control.leaflet-bar a:hover,
+.leaflet-container .leaflet-control.leaflet-bar button:hover {
+    background-color: #1f3a66;
+}
+
+/* zoomed all the way in or out */
+.leaflet-container .leaflet-control.leaflet-bar a.leaflet-disabled,
+.leaflet-container .leaflet-control.leaflet-bar a.leaflet-disabled:hover {
+    @apply bg-navy;
+    color: rgba(255, 255, 255, 0.4);
+    cursor: default;
+}
+
+.leaflet-container .leaflet-control.leaflet-bar a:focus-visible,
+.leaflet-container .leaflet-control.leaflet-bar button:focus-visible,
+.leaflet-container .leaflet-control.leaflet-control-layers a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -4px;
+}
+
+/* Leaflet's own icon is a dark picture, so a white one takes its place */
+.leaflet-container .leaflet-control.leaflet-control-layers .leaflet-control-layers-toggle {
+    width: 36px;
+    height: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 3 8l9 5 9-5-9-5ZM3 12.5l9 5 9-5M3 17l9 5 9-5'/%3E%3C/svg%3E");
+    background-size: 20px 20px;
+}
+
+.leaflet-container .leaflet-control.leaflet-control-layers .leaflet-control-layers-separator {
+    border-top-color: rgba(255, 255, 255, 0.25);
+}
+
+/*
+  The pop-ups of the markers are cards like the buttons on the map: dark navy with white text, in both themes, with the
+  same soft shadow in light and light glow in dark. __tests__/map-control-styles.spec.ts checks this.
+*/
+.leaflet-container .leaflet-popup-content-wrapper {
+    @apply bg-navy text-white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    @apply dark:shadow-[0_0_0_1px_rgba(255,255,255,0.4),0_0_8px_rgba(255,255,255,0.22)];
+}
+
+.leaflet-container .leaflet-popup-content {
+    margin: 10px 12px;
+}
+
+.leaflet-container .leaflet-popup-tip {
+    @apply bg-navy;
+}
+
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.leaflet-container .leaflet-popup a.leaflet-popup-close-button:hover {
+    color: #fff;
+}
+
+/*
+  Dark mode for the other parts of the map that Leaflet draws itself: the background and the credit line. Leaflet's own
+  style sheet makes them light. These rules are written with `dark:`, so they only apply in dark mode (the device is dark
+  and the visitor did not choose light, or the visitor chose dark; see theme/tokens.js) and the light theme stays as
+  Leaflet draws it. __tests__/dark-map-styles.spec.ts checks that.
   The colour names (surface, ink, ...) are the ones of the rest of the site.
 */
 .leaflet-container {
     @apply dark:bg-page;
-}
-
-.leaflet-bar a {
-    @apply dark:bg-surface dark:text-ink dark:border-line;
-}
-
-.leaflet-bar a:hover,
-.leaflet-bar a:focus {
-    @apply dark:bg-sunken;
-}
-
-.leaflet-bar a.leaflet-disabled {
-    @apply dark:bg-sunken dark:text-faint;
-}
-
-.leaflet-control-layers {
-    @apply dark:bg-surface dark:text-ink;
-}
-
-/* the icon is a dark picture on a see-through background, so turning its colours round makes it white */
-.leaflet-control-layers-toggle {
-    @apply dark:invert;
-}
-
-.leaflet-control-layers-separator {
-    @apply dark:border-line;
-}
-
-.leaflet-popup-content-wrapper {
-    @apply dark:bg-surface dark:text-ink;
-}
-
-.leaflet-popup-tip {
-    @apply dark:bg-surface;
-}
-
-.leaflet-container a.leaflet-popup-close-button {
-    @apply dark:text-faint;
-}
-
-.leaflet-container a.leaflet-popup-close-button:hover {
-    @apply dark:text-ink;
 }
 
 .leaflet-container .leaflet-control-attribution {

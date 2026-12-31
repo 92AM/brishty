@@ -19,6 +19,10 @@ const WeatherLocationDetails = ({ weatherDetails }: WeatherDetailsProps) => {
         locationName: weatherDetails.locationName,
         temperature: weatherDetails.current.currentTemp,
         countryCode: weatherDetails.countryCode,
+        weather: weatherDetails.current.weather,
+        feelsLike: weatherDetails.current.feelsLike,
+        maxTemp: weatherDetails.current.maxTemp,
+        minTemp: weatherDetails.current.minTemp,
     };
 
     const nearbyLocationsForMap: NearbyLocationForMap[] = weatherDetails?.nearbyLocations.map((location) => ({

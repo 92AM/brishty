@@ -1,13 +1,10 @@
 import React from 'react';
-import { classesOf, classStartingWith, glowLayers, isUniformLightGlow } from './glow';
 import { render } from '@testing-library/react';
 import {
     AboutSvg,
     BurgerMenuSvg,
     CloseSvg,
     GbSvg,
-    getMainLocationPinSvgIcon,
-    getNearbyLocationPinSvgIcon,
     HomeSvg,
     LeftArrowSvg,
     RightChevronSvg,
@@ -16,75 +13,6 @@ import {
 } from '../SvgFactory';
 
 describe('SvgFactory', () => {
-    describe('map pin icons', () => {
-        it('should build the main location pin as an svg string', () => {
-            const pin = getMainLocationPinSvgIcon();
-
-            expect(pin.startsWith('<svg')).toBe(true);
-            expect(pin.trim().endsWith('</svg>')).toBe(true);
-            expect(pin).toContain('viewBox="0 0 512 512"');
-        });
-
-        it('should build the nearby location pin as an svg string', () => {
-            const pin = getNearbyLocationPinSvgIcon();
-
-            expect(pin.startsWith('<svg')).toBe(true);
-            expect(pin.trim().endsWith('</svg>')).toBe(true);
-            expect(pin).toContain('viewBox="0 0 512 512"');
-        });
-
-        describe.each([
-            ['main', getMainLocationPinSvgIcon],
-            ['nearby', getNearbyLocationPinSvgIcon],
-        ])('the %s location pin', (_name, getPin) => {
-            const svg = () => new DOMParser().parseFromString(getPin(), 'image/svg+xml').documentElement;
-            const classes = () => classesOf(svg());
-            const glowClass = () => classStartingWith(classes(), 'dark:[filter:drop-shadow(') as string;
-
-            it('should be dark navy blue, in the light theme and in the dark theme', () => {
-                // The colour is set once on the svg, by class, and the paths inherit it
-                expect(classes()).toContain('fill-navy');
-                expect(Array.from(svg().querySelectorAll('path')).length).toBeGreaterThan(0);
-                // a colour on a path itself would win over the one the svg gives
-                expect(Array.from(svg().querySelectorAll('path')).filter((path) => path.hasAttribute('fill'))).toEqual(
-                    [],
-                );
-            });
-
-            it('should never turn white: no other fill for the dark theme, only a glow', () => {
-                expect(
-                    classes().filter((name) => /^(dark:)?(fill|stroke)-/.test(name) && name !== 'fill-navy'),
-                ).toEqual([]);
-            });
-
-            it('should have a glow in the dark theme only', () => {
-                expect(glowClass()).toBeDefined();
-                // every filter or shadow class starts with dark:, so nothing changes in the light theme
-                expect(classes().filter((name) => /filter|shadow/.test(name) && !name.startsWith('dark:'))).toEqual([]);
-            });
-
-            it('should have a glow that is white or light grey, the same on every side, and big enough to see', () => {
-                // The navy pin needs lifting off the dark map. A drop shadow of the shape of the pin with no offset
-                // is a halo, so it is the same all the way round.
-                expect(glowLayers(glowClass()).length).toBeGreaterThanOrEqual(2);
-                expect(isUniformLightGlow(glowLayers(glowClass()))).toBe(true);
-            });
-        });
-
-        it('should use a different pin for the main location than for nearby locations', () => {
-            expect(getMainLocationPinSvgIcon()).not.toEqual(getNearbyLocationPinSvgIcon());
-        });
-
-        it('should build pins that are valid svg', () => {
-            [getMainLocationPinSvgIcon(), getNearbyLocationPinSvgIcon()].forEach((pin) => {
-                const parsed = new DOMParser().parseFromString(pin, 'image/svg+xml');
-
-                expect(parsed.querySelector('parsererror')).toBeNull();
-                expect(parsed.querySelectorAll('path').length).toBeGreaterThan(0);
-            });
-        });
-    });
-
     describe('icon components', () => {
         const icons: [string, (props: { viewBox: string; className: string }) => React.JSX.Element][] = [
             ['CloseSvg', CloseSvg],

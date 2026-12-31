@@ -20,7 +20,7 @@ export const PRECIPITATION_OVERLAY: MapOverlay = {
     url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/IMERG_Precipitation_Rate_30min/default/default/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
     maxNativeZoom: 6,
     opacity: 0.8,
-    attribution: 'Rain: <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a> (IMERG)',
+    attribution: 'Rain: <a href="https://earthdata.nasa.gov/gibs">NASA GIBS</a> (IMERG satellite, a few hours old)',
 };
 
 // The colours of NASA's colour scales for the satellite rain rate (IMERG), from light on the left to a downpour on the
@@ -49,4 +49,4 @@ export const PRECIPITATION_SNOW_COLOURS = [
     'rgb(63, 3, 54)',
 ];
 
-export const PRECIPITATION_SCALE = ['0.1', '0.7', '3', '15', '53+'];
+export const PRECIPITATION_SCALE = ['0.1', '3', '53+'];

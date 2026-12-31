@@ -133,6 +133,10 @@ describe('Weather by location name page', () => {
                     locationName: 'London',
                     temperature: 27,
                     countryCode: 'GB',
+                    weather: { description: 'broken clouds', icon: '04d', main: 'Clouds' },
+                    feelsLike: 30,
+                    maxTemp: 28,
+                    minTemp: 27,
                 },
                 nearbyLocationsForMap: [
                     {

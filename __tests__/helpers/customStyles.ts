@@ -29,6 +29,9 @@ export interface CompiledDeclaration {
     important: boolean;
 }
 
+/** What the rules for this selector set in both themes: the ones with no condition for dark mode. */
+export const declarationsInBothThemes = (root: Root, selector: string) => darkDeclarations(root, selector, '');
+
 /** What the rules that apply to this selector set, in dark mode, in the given way of being dark. */
 export const darkDeclarations = (root: Root, selector: string, suffix: string): Record<string, CompiledDeclaration> => {
     const declarations: Record<string, CompiledDeclaration> = {};

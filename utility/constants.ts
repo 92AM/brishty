@@ -6,8 +6,10 @@ export const HOMEPAGE_MAP_ZOOM_LEVEL = 3;
 export const HOMEPAGE_MAP_HEIGHT = 400;
 export const HOMEPAGE_MAP_WIDTH = '100%';
 
-export const MAIN_LOCATION_MAP_ICON_SIZE = 50;
-export const NEARBY_LOCATION_MAP_ICON_SIZE = 30;
+// The boxes Leaflet draws the markers in. The main one is [width, height] and fits "100°" with its icon, the nearby
+// one is square and bigger than its dot, so that it is easy to tap.
+export const MAIN_LOCATION_MARKER_SIZE: [number, number] = [90, 40];
+export const NEARBY_LOCATION_MARKER_SIZE = 28;
 
 export const NEARBY_LOCATION_RADIUS = 100;
 export const NEARBY_LOCATIONS_LIMIT = 10;

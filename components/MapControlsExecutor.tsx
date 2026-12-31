@@ -1,50 +1,53 @@
 import React from 'react';
 import { useMap } from 'react-leaflet';
-import L, { ControlOptions, LatLngExpression, Map as LeafletMap } from 'leaflet';
+import L, { Map as LeafletMap } from 'leaflet';
 
-interface MapPositionResetProps {
-    resetZoomLevel: number;
-    resetMapPosition: LatLngExpression;
+export interface MapButton {
+    /** What the button does: read out by screen readers, and shown when the pointer is over it */
+    name: string;
+    /** The picture on the button, as svg markup */
+    icon: string;
+    onClick: (map: LeafletMap) => void;
 }
 
 interface MapControlsExecutorProps {
-    controlName: string;
-    controlClassName: string;
+    buttons: MapButton[];
     map?: LeafletMap;
-    renderPosition: ControlOptions;
-    executeMapExpandAction?: () => void;
-    mapPositionReset?: MapPositionResetProps;
 }
 
+/**
+ * Our own buttons on the map, as one group in its bottom right corner. The group is a .leaflet-bar, as Leaflet's zoom
+ * buttons are, so styles/customStyles.css gives them all the same look.
+ */
 class MapControlsExecutor extends React.Component<MapControlsExecutorProps> {
-    mapControlsDiv: any;
-
-    createButtonControl() {
-        const { controlClassName, controlName, executeMapExpandAction, mapPositionReset } = this.props;
-        const MapControl = L.Control.extend({
-            onAdd: (map: LeafletMap) => {
-                this.mapControlsDiv = L.DomUtil.create('button', controlClassName);
-                this.mapControlsDiv.innerHTML = controlName;
-                this.mapControlsDiv.style = 'cursor:pointer;';
-
-                this.mapControlsDiv.addEventListener('click', () => {
-                    executeMapExpandAction && executeMapExpandAction();
-                    mapPositionReset && map.flyTo(mapPositionReset.resetMapPosition, mapPositionReset.resetZoomLevel);
-                });
-
-                return this.mapControlsDiv;
-            },
-        });
-        return new MapControl(this.props.renderPosition);
-    }
+    control?: L.Control;
 
     componentDidMount() {
-        const { map } = this.props;
-        map && this.createButtonControl().addTo(map);
+        const { map, buttons } = this.props;
+        if (!map || buttons.length === 0) return;
+
+        const MapControl = L.Control.extend({
+            onAdd: () => {
+                const group = L.DomUtil.create('div', 'leaflet-bar');
+                // so that using a button does not also click or zoom the map under it
+                L.DomEvent.disableClickPropagation(group);
+                buttons.forEach(({ name, icon, onClick }) => {
+                    const button = L.DomUtil.create('button', '', group);
+                    button.type = 'button';
+                    button.title = name;
+                    button.setAttribute('aria-label', name);
+                    button.innerHTML = icon;
+                    button.addEventListener('click', () => onClick(map));
+                });
+                return group;
+            },
+        });
+        this.control = new MapControl({ position: 'bottomright' });
+        this.control.addTo(map);
     }
 
     componentWillUnmount() {
-        this.mapControlsDiv.remove();
+        this.control?.remove();
     }
 
     render() {
@@ -52,7 +55,7 @@ class MapControlsExecutor extends React.Component<MapControlsExecutorProps> {
     }
 }
 
-const withMap = (Component: any) => (props: MapControlsExecutorProps) => {
+const withMap = (Component: any) => (props: Omit<MapControlsExecutorProps, 'map'>) => {
     const map = useMap();
     return <Component {...props} map={map} />;
 };

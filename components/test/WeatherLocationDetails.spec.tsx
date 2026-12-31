@@ -98,6 +98,10 @@ describe('WeatherLocationDetails', () => {
                         locationName: 'London',
                         temperature: 27,
                         countryCode: 'GB',
+                        weather: weatherDetails.current.weather,
+                        feelsLike: weatherDetails.current.feelsLike,
+                        maxTemp: weatherDetails.current.maxTemp,
+                        minTemp: weatherDetails.current.minTemp,
                     },
                 }),
             );
