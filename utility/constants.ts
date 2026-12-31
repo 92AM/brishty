@@ -23,9 +23,9 @@ export const GA_EVENT_NAVIGATED_ABOUT_US_ID = 10;
 export const GA_EVENT_NAVIGATED_PRIVACY_POLICY_ID = 11;
 export const GA_EVENT_NAVIGATED_ARKA_MITRA_WEBSITE_ID = 12;
 export const GA_EVENT_OPENED_TIP_JAR_ID = 13;
-// Where tips go, e.g. a Ko-fi page. The footer shows no link while this is empty. Open-Meteo's free plan allows a tip
-// jar, but not adverts or subscriptions.
-export const TIP_JAR_URL = '';
+// Where tips go. The footer shows no link if this is empty. Open-Meteo's free plan allows a tip jar, but not adverts
+// or subscriptions.
+export const TIP_JAR_URL = 'https://ko-fi.com/arkamitra';
 export const GA_EVENT_NAVIGATED_SEARCHED_WEATHER_USING_GEO_COORDINATES_ID = 1;
 export const GA_EVENT_NAVIGATED_SEARCHED_WEATHER_USING_LOCATION_NAME_ID = 2;
 export const GA_EVENT_NAVIGATED_EXECUTED_EXPANDED_MAP_SEARCH_ID = 3;

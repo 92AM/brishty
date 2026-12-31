@@ -61,6 +61,12 @@ describe('Footer', () => {
     describe('the tip jar', () => {
         const tipJar = () => screen.queryByRole('link', { name: 'Buy me a coffee' });
 
+        it('should lead to the Ko-fi page of the creator', () => {
+            render(<Footer />);
+
+            expect(tipJar()).toHaveAttribute('href', 'https://ko-fi.com/arkamitra');
+        });
+
         it('should not be shown while there is no link for it', () => {
             render(<Footer tipJarUrl="" />);
 
