@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { fireGoogleAnalyticsEvent } from '../utility/BrishtyUtility';
 import {
     GA_EVENT_NAVIGATED_ABOUT_US_ID,
@@ -9,6 +9,11 @@ import {
 } from '../utility/constants';
 
 const Footer = () => {
+    // Added once the page is in the browser: pages built ahead of time would otherwise carry the year of the last
+    // deploy, which stops matching the visitor's year on 1 January.
+    const [year, setYear] = useState<number>();
+    useEffect(() => setYear(new Date().getFullYear()), []);
+
     return (
         <>
             <div className="bg-gray-800 pb-12">
@@ -94,7 +99,7 @@ const Footer = () => {
                     <div className="w-9/12 h-0.5 bg-gray-600 rounded-full" />
                     <div className="flex justify-between items-center pt-12">
                         <div className="text-base text-white mb-2">
-                            <p>{`Brishty © ${new Date().getFullYear()}`}</p>
+                            <p>{`Brishty © ${year ?? ''}`}</p>
                         </div>
                     </div>
                     <div className="flex justify-between items-center pt-2">

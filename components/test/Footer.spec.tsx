@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { act } from 'react';
+import { hydrateRoot, Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server.node';
 import { fireEvent, render, screen } from '@testing-library/react';
 import Footer from '../Footer';
 import { fireGoogleAnalyticsEvent } from '../../utility/BrishtyUtility';
@@ -18,6 +20,29 @@ describe('Footer', () => {
     beforeEach(() => jest.clearAllMocks());
 
     afterEach(() => jest.useRealTimers());
+
+    // Pages like About are built ahead of time, so the server's year is the year of the last deploy.
+    it('should not clash with a page that was built last year, and should show the new year', async () => {
+        jest.useFakeTimers().setSystemTime(new Date('2026-12-31T12:00:00Z'));
+        const container = document.createElement('div');
+        container.innerHTML = renderToString(<Footer />);
+        document.body.appendChild(container);
+        jest.setSystemTime(new Date('2027-01-01T12:00:00Z'));
+        const onRecoverableError = jest.fn();
+
+        let root: Root;
+        await act(async () => {
+            root = hydrateRoot(container, <Footer />, { onRecoverableError });
+        });
+
+        try {
+            expect(onRecoverableError).not.toHaveBeenCalled();
+            expect(container).toHaveTextContent('Brishty © 2027');
+        } finally {
+            act(() => root.unmount());
+            container.remove();
+        }
+    });
 
     it('should show the logo and the tagline', () => {
         render(<Footer />);
