@@ -30,6 +30,10 @@ describe('map overlays', () => {
             expect(PRECIPITATION_OVERLAY.attribution).toContain('https://earthdata.nasa.gov/gibs');
         });
 
+        it('should say in the credit line that this is satellite data a few hours old, not a forecast', () => {
+            expect(PRECIPITATION_OVERLAY.attribution).toContain('satellite, a few hours old');
+        });
+
         it('should let the street map show through', () => {
             expect(PRECIPITATION_OVERLAY.opacity).toBeLessThan(1);
             expect(PRECIPITATION_OVERLAY.opacity).toBeGreaterThan(0.5);
@@ -50,9 +54,10 @@ describe('map overlays', () => {
             expect(PRECIPITATION_SNOW_COLOURS[8]).toEqual('rgb(63, 3, 54)');
         });
 
-        it('should label every other step of the scale, which goes up by about five times every two steps', () => {
-            expect(PRECIPITATION_SCALE).toEqual(['0.1', '0.7', '3', '15', '53+']);
-            expect(PRECIPITATION_SCALE).toHaveLength((PRECIPITATION_RAIN_COLOURS.length + 1) / 2);
+        it('should label the ends and the middle of the scale', () => {
+            // every fourth of the nine steps, so the three labels sit evenly under the bar
+            expect(PRECIPITATION_SCALE).toEqual(['0.1', '3', '53+']);
+            expect(PRECIPITATION_SCALE).toHaveLength((PRECIPITATION_RAIN_COLOURS.length + 3) / 4);
         });
     });
 });

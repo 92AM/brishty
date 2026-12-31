@@ -51,7 +51,7 @@ export const mapWeatherCodeToWeather = (weatherCode: number, isDay: number): Wea
 
 // Open-Meteo gives temperatures in Celsius already, they stay numbers (null when one is missing). Rounding and the
 // choice of Celsius or Fahrenheit happen when the temperature is shown, see `formatTemperature`.
-const toCelsius = (temperature: unknown): Celsius =>
+export const toCelsius = (temperature: unknown): Celsius =>
     typeof temperature === 'number' && Number.isFinite(temperature) ? temperature : null;
 
 // Open-Meteo gives a percentage, the UI multiplies by 100 (OpenWeather style fraction).

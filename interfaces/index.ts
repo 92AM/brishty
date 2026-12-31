@@ -127,11 +127,24 @@ export type MapProps = {
     displayBasicMapExpandController?: boolean;
 };
 
+export interface PlaceWeather {
+    temperature: Celsius;
+    feelsLike: Celsius;
+    maxTemp: Celsius;
+    minTemp: Celsius;
+    weather: Weather;
+}
+
 export interface MainLocationForMap {
     coordinate: Coordinate;
     locationName: string;
     temperature?: Celsius;
     countryCode?: string;
+    // The weather details page has these too, the expanded map only has the temperature.
+    weather?: Weather;
+    feelsLike?: Celsius;
+    maxTemp?: Celsius;
+    minTemp?: Celsius;
 }
 
 export interface NearbyLocationForMap {

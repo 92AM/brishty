@@ -1,11 +1,10 @@
 import React from 'react';
-import { classesOf, classStartingWith, glowLayers, isUniformLightGlow } from './glow';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import L from 'leaflet';
 import MapComponent from '../Map';
 import { getWindow } from '../../services/BrowserService';
 import { executeExpandedMapSearch, searchWeatherByGeoLocation } from '../../services/SearchService';
-import { getMainLocationPinSvgIcon, getNearbyLocationPinSvgIcon } from '../SvgFactory';
+import { getCurrentWeatherAt } from '../../services/CurrentWeatherService';
 import { mainLocationForMap, mapProps, nearbyLocationsForMap } from './fixtures';
 import { renderWithUnit } from './renderWithUnit';
 import TemperatureUnitSwitch from '../TemperatureUnitSwitch';
@@ -19,6 +18,7 @@ import { UnitsContextProvider } from '../../contexts/UnitsContext';
 jest.mock('leaflet/dist/leaflet.css', () => ({}));
 jest.mock('../../services/BrowserService');
 jest.mock('../../services/SearchService');
+jest.mock('../../services/CurrentWeatherService');
 
 type MapComponentProps = React.ComponentProps<typeof MapComponent>;
 
@@ -35,27 +35,35 @@ const markerIcons = (container: HTMLElement, size: string) =>
         (icon) => icon.style.width === size,
     );
 
-const mainMarkerIcons = (container: HTMLElement) => markerIcons(container, '50px');
+const mainMarkerIcons = (container: HTMLElement) => markerIcons(container, '90px');
 
-const nearbyMarkerIcons = (container: HTMLElement) => markerIcons(container, '30px');
+const nearbyMarkerIcons = (container: HTMLElement) => markerIcons(container, '28px');
 
 const popupText = (container: HTMLElement) => container.querySelector('.leaflet-popup-pane')?.textContent;
 
 const mapButtons = (container: HTMLElement) =>
-    Array.from(container.querySelectorAll('.leaflet-control-container button')).map((button) => button.textContent);
+    Array.from(container.querySelectorAll('.leaflet-control-container button')).map((button) =>
+        button.getAttribute('aria-label'),
+    );
 
-const pathOfSvg = (svg: Element | string) => {
-    const element =
-        typeof svg === 'string' ? new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement : svg;
-    return element.querySelector('path')?.getAttribute('d');
-};
+const LEGEND = 'Key for the rain layer, in mm per hour';
+
+const overcast = { main: 'Clouds', description: 'overcast', icon: '04d' };
+const placeWeather = { temperature: 7, feelsLike: 4, maxTemp: 8, minTemp: 3, weather: overcast };
+// what the weather details page knows about the location, on top of what the expanded map page knows
+const detailedLocation = { ...mainLocationForMap, weather: overcast, feelsLike: 8, maxTemp: 12, minTemp: 6 };
 
 describe('Map', () => {
     const getWindowMock = getWindow as jest.Mock;
     const executeExpandedMapSearchMock = executeExpandedMapSearch as jest.Mock;
     const searchWeatherByGeoLocationMock = searchWeatherByGeoLocation as jest.Mock;
 
-    beforeEach(() => jest.clearAllMocks());
+    const getCurrentWeatherAtMock = getCurrentWeatherAt as jest.Mock;
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        getCurrentWeatherAtMock.mockResolvedValue(placeWeather);
+    });
 
     describe('without a location', () => {
         it.each([
@@ -147,7 +155,7 @@ describe('Map', () => {
         it('should show the map legend on the map, in the bottom left corner, when the rain layer is on', () => {
             const { container } = renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
 
-            const legendTitle = screen.getByText('Precipitation, mm per hour');
+            const legendTitle = screen.getByRole('group', { name: LEGEND });
             expect(leafletContainer(container).contains(legendTitle)).toBe(true);
             expect(legendTitle.closest('.leaflet-bottom.leaflet-left')).toBeInTheDocument();
         });
@@ -155,24 +163,24 @@ describe('Map', () => {
         it('should not show a legend for a layer that is not on the map', () => {
             renderMap();
 
-            expect(screen.queryByText('Precipitation, mm per hour')).not.toBeInTheDocument();
+            expect(screen.queryByRole('group', { name: LEGEND })).not.toBeInTheDocument();
         });
 
         it('should show the legend when the user turns the rain layer on, and hide it when they turn it off', () => {
             renderMap();
 
             fireEvent.click(screen.getByLabelText('Precipitation'));
-            expect(screen.getByText('Precipitation, mm per hour')).toBeInTheDocument();
+            expect(screen.getByRole('group', { name: LEGEND })).toBeInTheDocument();
 
             fireEvent.click(screen.getByLabelText('Precipitation'));
-            expect(screen.queryByText('Precipitation, mm per hour')).not.toBeInTheDocument();
+            expect(screen.queryByRole('group', { name: LEGEND })).not.toBeInTheDocument();
         });
 
         it('should sit above the attribution line of the map, however tall that line is', () => {
             // jsdom has no layout, so say how tall the attribution is: 36px is two lines, as on a phone
             const height = jest.spyOn(HTMLElement.prototype, 'offsetHeight', 'get');
             const legendControl = () =>
-                screen.getByText('Precipitation, mm per hour').closest('.leaflet-control') as HTMLElement;
+                screen.getByRole('group', { name: LEGEND }).closest('.leaflet-control') as HTMLElement;
             try {
                 height.mockReturnValue(36);
                 renderMap({ mapProps: { ...mapProps, precipitationChecked: true } });
@@ -296,7 +304,10 @@ describe('Map', () => {
         it('should have a "Reset Position" button on the bottom right when the map props ask for it', () => {
             const { container } = renderMap({ mapProps: { ...mapProps, displayPositionResetController: true } });
 
-            expect(container.querySelector('.leaflet-bottom.leaflet-right button')).toHaveTextContent('Reset Position');
+            expect(container.querySelector('.leaflet-bottom.leaflet-right button')).toHaveAttribute(
+                'aria-label',
+                'Reset Position',
+            );
             expect(mapButtons(container)).toEqual(['Reset Position']);
         });
 
@@ -333,45 +344,25 @@ describe('Map', () => {
             expect(executeExpandedMapSearchMock).not.toHaveBeenCalled();
         });
 
-        describe('the colour of the buttons', () => {
+        describe('the look of the buttons', () => {
             // [what the map props ask for, the button]
             const buttons: [string, Partial<typeof mapProps>, string][] = [
                 ['the reset button', { displayPositionResetController: true }, 'Reset Position'],
                 ['the detailed expand button', { displayDetailedWeatherExpandMapController: true }, 'Expand Map'],
                 ['the basic expand button', { displayBasicMapExpandController: true }, 'Expand Map'],
             ];
-            const button = (props: Partial<typeof mapProps>, name: string) => {
+
+            it.each(buttons)('should show %s as a picture in a group like the zoom buttons', (_n, props, name) => {
                 renderMap({ mapProps: { ...mapProps, ...props } });
-                return screen.getByRole('button', { name });
-            };
+                const button = screen.getByRole('button', { name });
 
-            it.each(buttons)('should make %s dark navy blue with light text, in both themes', (_n, props, name) => {
-                expect(button(props, name)).toHaveClass('bg-navy', 'text-gray-100');
-            });
-
-            it.each(buttons)('should never make %s white or light, in either theme', (_n, props, name) => {
-                // no colour for the dark theme at all: the button stays navy, and only gets a glow
-                expect(classesOf(button(props, name)).filter((c) => /^dark:(bg|text|border)-/.test(c))).toEqual([]);
-            });
-
-            it.each(buttons)(
-                'should give %s a white or light grey glow in the dark theme, the same on every side',
-                (_n, props, name) => {
-                    const glow = classStartingWith(classesOf(button(props, name)), 'dark:shadow-[') as string;
-
-                    expect(glow).toBeDefined();
-                    expect(isUniformLightGlow(glowLayers(glow))).toBe(true);
-                },
-            );
-
-            it.each(buttons)('should leave %s without a glow in the light theme', (_n, props, name) => {
-                expect(
-                    classesOf(button(props, name)).filter((c) => /shadow/.test(c) && !c.startsWith('dark:')),
-                ).toEqual([]);
+                expect(button.querySelector('svg')).toBeInTheDocument();
+                expect(button).toHaveAttribute('title', name);
+                expect(button.parentElement).toHaveClass('leaflet-bar', 'leaflet-control');
             });
         });
 
-        it('should have both buttons when the map props ask for both', () => {
+        it('should join both buttons into one group, expand above reset', () => {
             const { container } = renderMap({
                 mapProps: {
                     ...mapProps,
@@ -380,7 +371,8 @@ describe('Map', () => {
                 },
             });
 
-            expect(mapButtons(container).sort()).toEqual(['Expand Map', 'Reset Position']);
+            expect(mapButtons(container)).toEqual(['Expand Map', 'Reset Position']);
+            expect(container.querySelectorAll('.leaflet-bottom.leaflet-right .leaflet-bar')).toHaveLength(1);
         });
     });
 
@@ -391,61 +383,74 @@ describe('Map', () => {
             expect(container.querySelectorAll('.leaflet-marker-icon')).toHaveLength(0);
         });
 
-        it('should show the main location pin when the map props ask for a marker', () => {
-            const { container } = renderMap({ mapProps: { ...mapProps, displayMarker: true } });
+        const markerProps = { ...mapProps, displayMarker: true };
+        const renderMain = (location: any = detailedLocation) =>
+            renderMap({ mainLocationForMap: location, mapProps: markerProps });
 
-            const [mainMarker] = mainMarkerIcons(container);
+        it('should mark the location with its temperature and weather icon, named for hover and screen readers', () => {
+            const { container } = renderMain();
+
+            const [marker] = mainMarkerIcons(container);
             expect(mainMarkerIcons(container)).toHaveLength(1);
-            expect(pathOfSvg(mainMarker.querySelector('svg') as Element)).toEqual(
-                pathOfSvg(getMainLocationPinSvgIcon()),
+            expect(marker).toHaveTextContent('10°');
+            expect(marker.querySelector('img')).toHaveAttribute('src', expect.stringContaining('04d'));
+            expect(marker).toHaveAttribute('title', 'London');
+        });
+
+        // The box is wider than the label, so that "100°" fits. Its empty sides must not cover the nearby dots.
+        it('should not take taps beside the label, so that the places next to it can still be tapped', () => {
+            const { container } = renderMain();
+
+            // "!" because Leaflet's own style sheet turns pointer events on for its markers
+            expect(mainMarkerIcons(container)[0]).toHaveClass('!pointer-events-none');
+        });
+
+        it('should show a weather card when the marker is clicked, from what the page already has', () => {
+            const { container } = renderMain();
+
+            fireEvent.click(mainMarkerIcons(container)[0].querySelector('[data-testid="marker-label"]') as Element);
+
+            expect(popupText(container)).toContain('London');
+            expect(screen.getByText('overcast')).toBeInTheDocument();
+            expect(screen.getByText('Feels like 8° · High 12° · Low 6°')).toBeInTheDocument();
+            expect(getCurrentWeatherAtMock).not.toHaveBeenCalled();
+        });
+
+        it('should fetch the rest of the weather when the page only has the temperature, as the expanded map does', async () => {
+            const { container } = renderMain(mainLocationForMap);
+            fireEvent.click(mainMarkerIcons(container)[0]);
+
+            expect(await screen.findByText('overcast')).toBeInTheDocument();
+            expect(getCurrentWeatherAtMock).toHaveBeenCalledWith('51.5085', '-0.1257');
+            // the temperature that came with the page stays
+            expect(mainMarkerIcons(container)[0]).toHaveTextContent('10°');
+            expect(mainMarkerIcons(container)[0].querySelector('img')).toHaveAttribute(
+                'src',
+                expect.stringContaining('04d'),
             );
         });
 
-        describe('the pins', () => {
-            const pins = () => {
-                const { container } = renderMap({
-                    mapProps: { ...mapProps, displayMarker: true },
-                    nearbyLocationsForMap,
-                });
-                return Array.from(container.querySelectorAll('.leaflet-marker-icon svg'));
-            };
-
-            it('should be dark navy blue in both themes, and never white', () => {
-                expect(pins().length).toBeGreaterThan(1);
-                pins().forEach((pin) => {
-                    expect(pin).toHaveClass('fill-navy');
-                    expect(classesOf(pin).filter((c) => /^dark:(fill|stroke)-/.test(c))).toEqual([]);
-                });
-            });
-
-            it('should have a white or light grey glow in the dark theme, so they lift off the map', () => {
-                pins().forEach((pin) => {
-                    const glow = classStartingWith(classesOf(pin), 'dark:[filter:drop-shadow(') as string;
-
-                    expect(glow).toBeDefined();
-                    expect(isUniformLightGlow(glowLayers(glow))).toBe(true);
-                });
-            });
-        });
-
-        it('should show the name and temperature of the location when the marker is clicked', () => {
-            const { container } = renderMap({ mapProps: { ...mapProps, displayMarker: true } });
-
-            fireEvent.click(mainMarkerIcons(container)[0]);
-
-            expect(popupText(container)).toContain('London');
-            expect(screen.getByText('Temperature : 10°')).toBeInTheDocument();
-        });
-
-        it.each([
-            ['temperature', { ...mainLocationForMap, temperature: undefined }],
-            ['temperature (null)', { ...mainLocationForMap, temperature: null }],
-            ['name', { ...mainLocationForMap, locationName: '' }],
-        ])('should not show a popup when the location has no %s', (_missing, location) => {
+        it('should fall back to a dot, and a card with only the name, when there is no weather at all', async () => {
+            getCurrentWeatherAtMock.mockRejectedValue(new Error('offline'));
             const { container } = renderMap({
-                mainLocationForMap: location,
-                mapProps: { ...mapProps, displayMarker: true },
+                mainLocationForMap: { ...mainLocationForMap, temperature: null },
+                mapProps: markerProps,
+                nearbyLocationsForMap: undefined,
             });
+            const marker = () => container.querySelector('.leaflet-marker-icon') as HTMLElement;
+            fireEvent.click(marker());
+
+            await waitFor(() => expect(screen.queryByText('Loading weather…')).not.toBeInTheDocument());
+            expect(marker()).not.toHaveTextContent('°');
+            expect(marker().querySelector('[data-testid="marker-dot"]')).toBeInTheDocument();
+            // the dot is small, so here the whole box takes taps
+            expect(marker()).not.toHaveClass('!pointer-events-none');
+            expect(popupText(container)).toContain('London');
+            expect(popupText(container)).not.toContain('°');
+        });
+
+        it('should not show a popup when the location has no name', () => {
+            const { container } = renderMain({ ...detailedLocation, locationName: '' });
 
             fireEvent.click(mainMarkerIcons(container)[0]);
 
@@ -454,15 +459,16 @@ describe('Map', () => {
     });
 
     describe('the nearby locations', () => {
-        it('should show a nearby location pin for each nearby location', () => {
+        const tap = (container: HTMLElement, index = 1) => fireEvent.click(nearbyMarkerIcons(container)[index]);
+
+        it('should show a dot for each nearby location, named for hover and screen readers', () => {
             const { container } = renderMap({ nearbyLocationsForMap });
 
             expect(nearbyMarkerIcons(container)).toHaveLength(nearbyLocationsForMap.length);
-            nearbyMarkerIcons(container).forEach((marker) =>
-                expect(pathOfSvg(marker.querySelector('svg') as Element)).toEqual(
-                    pathOfSvg(getNearbyLocationPinSvgIcon()),
-                ),
-            );
+            nearbyMarkerIcons(container).forEach((marker, index) => {
+                expect(marker.querySelector('[data-testid="marker-dot"]')).toBeInTheDocument();
+                expect(marker).toHaveAttribute('title', nearbyLocationsForMap[index].locationName);
+            });
         });
 
         it('should offer to hide the nearby locations, which are shown by default', () => {
@@ -471,7 +477,7 @@ describe('Map', () => {
             expect(screen.getByLabelText('Show nearby locations')).toBeChecked();
         });
 
-        it('should hide the nearby location pins when the user unselects them', () => {
+        it('should hide the nearby location dots when the user unselects them', () => {
             const { container } = renderMap({ nearbyLocationsForMap });
 
             fireEvent.click(screen.getByLabelText('Show nearby locations'));
@@ -489,42 +495,50 @@ describe('Map', () => {
             expect(nearbyMarkerIcons(container)).toHaveLength(0);
         });
 
-        it('should show the name and distance of a nearby location when its pin is clicked', () => {
+        it('should not fetch any weather until a dot is tapped', () => {
+            renderMap({ nearbyLocationsForMap });
+
+            expect(getCurrentWeatherAtMock).not.toHaveBeenCalled();
+        });
+
+        it('should show the name, distance and weather of the place that is tapped', async () => {
             const { container } = renderMap({ nearbyLocationsForMap });
 
-            fireEvent.click(nearbyMarkerIcons(container)[1]);
+            tap(container);
 
             expect(popupText(container)).toContain('Westminster');
             expect(screen.getByText('1.2 miles away')).toBeInTheDocument();
+            expect(await screen.findByText('overcast')).toBeInTheDocument();
+            expect(popupText(container)).toContain('7°');
+            expect(getCurrentWeatherAtMock).toHaveBeenCalledTimes(1);
+            expect(getCurrentWeatherAtMock).toHaveBeenCalledWith('51.4975', '-0.1357');
         });
 
-        describe('the "View Weather >" button in the pop-up', () => {
-            const popupButton = () => {
-                const { container } = renderMap({ nearbyLocationsForMap });
-                fireEvent.click(nearbyMarkerIcons(container)[1]);
-                return screen.getByRole('button', { name: /View Weather >/ });
-            };
-
-            it('should be dark navy blue with light text in both themes, like the other buttons on the map', () => {
-                const button = popupButton();
-
-                expect(button).toHaveClass('bg-navy', 'border-navy', 'text-gray-100');
-                expect(classesOf(button).filter((c) => /^dark:(bg|text|border)-/.test(c))).toEqual([]);
-            });
-
-            it('should have a white or light grey glow in the dark theme, so it lifts off the dark pop-up', () => {
-                const glow = classStartingWith(classesOf(popupButton()), 'dark:shadow-[') as string;
-
-                expect(glow).toBeDefined();
-                expect(isUniformLightGlow(glowLayers(glow))).toBe(true);
-            });
-        });
-
-        it('should load the weather of a nearby location when "View Weather >" is clicked', () => {
+        it('should keep a placeholder while that weather loads', () => {
+            getCurrentWeatherAtMock.mockReturnValue(new Promise(() => undefined));
             const { container } = renderMap({ nearbyLocationsForMap });
-            fireEvent.click(nearbyMarkerIcons(container)[1]);
 
-            fireEvent.click(screen.getByRole('button', { name: /View Weather >/ }));
+            tap(container);
+
+            expect(screen.getByText('Loading weather…')).toBeInTheDocument();
+        });
+
+        it('should leave the weather out, and still offer the forecast, when it cannot be loaded', async () => {
+            getCurrentWeatherAtMock.mockRejectedValue(new Error('offline'));
+            const { container } = renderMap({ nearbyLocationsForMap });
+
+            tap(container);
+
+            await waitFor(() => expect(screen.queryByText('Loading weather…')).not.toBeInTheDocument());
+            expect(popupText(container)).not.toContain('°');
+            expect(screen.getByRole('button', { name: 'View forecast →' })).toBeInTheDocument();
+        });
+
+        it('should open the forecast of a nearby location when "View forecast" is clicked', () => {
+            const { container } = renderMap({ nearbyLocationsForMap });
+            tap(container);
+
+            fireEvent.click(screen.getByRole('button', { name: 'View forecast →' }));
 
             expect(searchWeatherByGeoLocationMock).toHaveBeenCalledTimes(1);
             expect(searchWeatherByGeoLocationMock).toHaveBeenCalledWith('Westminster', '51.4975', '-0.1357', 'GB');
@@ -534,7 +548,7 @@ describe('Map', () => {
             const incomplete = [{ ...nearbyLocationsForMap[0], distance: '' }];
             const { container } = renderMap({ nearbyLocationsForMap: incomplete });
 
-            fireEvent.click(nearbyMarkerIcons(container)[0]);
+            tap(container, 0);
 
             expect(popupText(container)).toEqual('');
         });
@@ -549,26 +563,23 @@ describe('Map', () => {
                 unit,
             );
 
-        it('should show the temperature of the location in the popup in Fahrenheit when the visitor chose it', () => {
-            const { container } = renderMapWithUnit('F');
-
-            fireEvent.click(mainMarkerIcons(container)[0]);
-
-            expect(screen.getByText('Temperature : 50°')).toBeInTheDocument();
-        });
-
         it.each([
-            ['C', 'Temperature : 0°'],
-            ['F', 'Temperature : 32°'],
-        ] as const)('should show a temperature of 0°C in the popup in %s', (unit, expected) => {
-            const { container } = renderMapWithUnit(unit, {
-                mainLocationForMap: { ...mainLocationForMap, temperature: 0 },
-            });
+            ['F', 10, '50°'],
+            ['C', 0, '0°'],
+            ['F', 0, '32°'],
+        ] as const)(
+            'should show the temperature in %s on the marker and in the card (%s°C)',
+            (unit, celsius, shown) => {
+                const { container } = renderMapWithUnit(unit, {
+                    mainLocationForMap: { ...detailedLocation, temperature: celsius },
+                });
 
-            fireEvent.click(mainMarkerIcons(container)[0]);
+                fireEvent.click(mainMarkerIcons(container)[0]);
 
-            expect(screen.getByText(expected)).toBeInTheDocument();
-        });
+                expect(mainMarkerIcons(container)[0]).toHaveTextContent(shown);
+                expect(screen.getByText(`${shown}${unit}`)).toBeInTheDocument();
+            },
+        );
 
         it('should always send the temperature in Celsius when the expanded map is opened', () => {
             renderMapWithUnit('F', {
@@ -586,21 +597,22 @@ describe('Map', () => {
                 <UnitsContextProvider>
                     <TemperatureUnitSwitch />
                     <MapComponent
-                        mainLocationForMap={mainLocationForMap}
+                        mainLocationForMap={detailedLocation}
                         mapProps={{ ...markerMapProps, precipitationChecked: true }}
                         nearbyLocationsForMap={nearbyLocationsForMap}
                     />
                 </UnitsContextProvider>,
             );
             fireEvent.click(mainMarkerIcons(container)[0]);
-            expect(screen.getByText('Temperature : 10°')).toBeInTheDocument();
+            expect(screen.getByText('10°C')).toBeInTheDocument();
             const tilesBefore = Array.from(container.querySelectorAll('img.leaflet-tile'));
             const mainMarkerBefore = mainMarkerIcons(container)[0];
             expect(tilesBefore.length).toBeGreaterThan(1);
 
             fireEvent.click(screen.getByRole('radio', { name: '°F' }));
 
-            expect(screen.getByText('Temperature : 50°')).toBeInTheDocument();
+            expect(screen.getByText('50°F')).toBeInTheDocument();
+            expect(mainMarkerIcons(container)[0]).toHaveTextContent('50°');
             const tilesAfter = Array.from(container.querySelectorAll('img.leaflet-tile'));
             expect(tilesAfter).toHaveLength(tilesBefore.length);
             tilesBefore.forEach((tile, index) => expect(tilesAfter[index]).toBe(tile));

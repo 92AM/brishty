@@ -54,7 +54,7 @@ const sourceFiles = (directory: string): string[] =>
         if (entry.isDirectory()) {
             return entry.name === 'test' || entry.name === 'api' ? [] : sourceFiles(fullPath);
         }
-        return entry.name.endsWith('.tsx') ? [fullPath] : [];
+        return /\.tsx?$/.test(entry.name) ? [fullPath] : [];
     });
 
 describe('findPlainColours', () => {

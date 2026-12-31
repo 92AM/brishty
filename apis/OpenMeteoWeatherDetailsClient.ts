@@ -45,3 +45,16 @@ export const openMeteoWeatherDetailsClient = async (
 
     return await fetchResponseFromClientOrCache(url, cacheExpiryInMillisecond);
 };
+
+// Only what a pop-up on the map shows, so that it is quick to ask for from the browser.
+export const openMeteoCurrentWeatherClient = async (latitude: string, longitude: string): Promise<any> => {
+    // 10 minutes
+    const cacheExpiryInMillisecond = 600000;
+
+    const url =
+        `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+        '&current=temperature_2m,apparent_temperature,weather_code,is_day' +
+        '&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1';
+
+    return await fetchResponseFromClientOrCache(url, cacheExpiryInMillisecond);
+};

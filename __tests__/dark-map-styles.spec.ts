@@ -8,7 +8,7 @@ import {
 } from './helpers/customStyles';
 
 /**
- * Leaflet draws the zoom buttons, the layers menu, the pop-ups and the credit line itself, and its own style sheet makes
+ * Leaflet draws the credit line itself, and its own style sheet makes
  * them white. styles/customStyles.css gives them a dark look. The rules are written with Tailwind's `dark:`, so they only
  * apply in dark mode and the light theme stays as Leaflet draws it. The style sheet is compiled the way the build does it
  * (see helpers/customStyles.ts), and the rules that come out are checked.
@@ -19,21 +19,6 @@ const usesColour = (value: string | undefined, token: string) => (value ?? '').i
 // [what Leaflet draws, the CSS property, the colour it gets in dark mode]
 const DARK_LOOK: [selector: string, property: string, token: string][] = [
     ['.leaflet-container', 'background-color', 'page'],
-    ['.leaflet-bar a', 'background-color', 'surface'],
-    ['.leaflet-bar a', 'color', 'ink'],
-    ['.leaflet-bar a', 'border-color', 'line'],
-    ['.leaflet-bar a:hover', 'background-color', 'sunken'],
-    ['.leaflet-bar a:focus', 'background-color', 'sunken'],
-    ['.leaflet-bar a.leaflet-disabled', 'background-color', 'sunken'],
-    ['.leaflet-bar a.leaflet-disabled', 'color', 'faint'],
-    ['.leaflet-control-layers', 'background-color', 'surface'],
-    ['.leaflet-control-layers', 'color', 'ink'],
-    ['.leaflet-control-layers-separator', 'border-color', 'line'],
-    ['.leaflet-popup-content-wrapper', 'background-color', 'surface'],
-    ['.leaflet-popup-content-wrapper', 'color', 'ink'],
-    ['.leaflet-popup-tip', 'background-color', 'surface'],
-    ['.leaflet-container a.leaflet-popup-close-button', 'color', 'faint'],
-    ['.leaflet-container a.leaflet-popup-close-button:hover', 'color', 'ink'],
     ['.leaflet-container .leaflet-control-attribution', 'background-color', 'surface'],
     ['.leaflet-container .leaflet-control-attribution', 'color', 'muted'],
     ['.leaflet-container .leaflet-control-attribution a', 'color', 'link'],
@@ -56,19 +41,15 @@ describe('dark mode styles of the map', () => {
                 expect(usesColour(darkDeclarations(root, selector, suffix)[property]?.value, token)).toBe(true);
             },
         );
-
-        it('should turn the icon of the layers menu white, as it is a dark picture', () => {
-            const toggle = darkDeclarations(root, '.leaflet-control-layers-toggle', suffix);
-
-            expect(toggle['--tw-invert']?.value).toEqual('invert(100%)');
-        });
     });
 
-    it('should only apply in dark mode: no rule for the map widgets works in the light theme', () => {
+    it('should leave the credit line as Leaflet draws it in the light theme', () => {
         const lightRules: string[] = [];
         root.walkRules((rule) => {
             selectorsOf(rule)
                 .filter((selector) => selector.includes('.leaflet-'))
+                // the buttons and pop-ups are navy in both themes, see map-control-styles.spec.ts
+                .filter((selector) => !/leaflet-(bar|control-layers|popup)/.test(selector))
                 .filter((selector) => !selector.endsWith(IF_DEVICE_IS_DARK) && !selector.endsWith(IF_DARK_WAS_CHOSEN))
                 .forEach((selector) => lightRules.push(selector));
         });
@@ -89,7 +70,7 @@ describe('dark mode styles of the map', () => {
             }
         });
 
-        expect(forDarkDevices.length).toBeGreaterThan(10);
+        expect(forDarkDevices.length).toBeGreaterThan(2);
         expect(notInDarkMediaQuery).toEqual([]);
     });
 });

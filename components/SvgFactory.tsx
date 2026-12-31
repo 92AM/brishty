@@ -1,26 +1,5 @@
 import React from 'react';
 
-// The pins are dark navy blue in the light theme and in the dark theme: the colour is on the svg, as a class, and the paths
-// inherit it. In the dark theme they also get a glow in white and light grey, to lift them off the dark map: three drop
-// shadows of the shape of the pin (close, middle and wide) with no offset, so it is the same all the way round.
-export const getMainLocationPinSvgIcon = () => {
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" class="fill-navy dark:[filter:drop-shadow(0_0_2px_rgba(255,255,255,0.9))_drop-shadow(0_0_5px_rgba(255,255,255,0.6))_drop-shadow(0_0_9px_rgba(226,232,240,0.4))]" viewBox="0 0 512 512">\n' +
-        '    <path d="M256 0C156.698 0 76 80.7 76 180c0 33.6 9.302 66.301 27.001 94.501l140.797 230.414c2.402 3.9 6.002 6.301 10.203 6.901 5.698.899 12.001-1.5 15.3-7.2l141.2-232.516C427.299 244.501 436 212.401 436 180 436 80.7 355.302 0 256 0zm0 270c-50.398 0-90-40.8-90-90 0-49.501 40.499-90 90-90s90 40.499 90 90c0 48.9-39.001 90-90 90z"/>\n' +
-        '    <path d="M256 0v90c49.501 0 90 40.499 90 90 0 48.9-39.001 90-90 90v241.991c5.119.119 10.383-2.335 13.3-7.375L410.5 272.1c16.799-27.599 25.5-59.699 25.5-92.1C436 80.7 355.302 0 256 0z"/>\n' +
-        '</svg>'
-    );
-};
-
-export const getNearbyLocationPinSvgIcon = () => {
-    return (
-        '<svg xmlns="http://www.w3.org/2000/svg" class="fill-navy dark:[filter:drop-shadow(0_0_2px_rgba(255,255,255,0.9))_drop-shadow(0_0_5px_rgba(255,255,255,0.6))_drop-shadow(0_0_9px_rgba(226,232,240,0.4))]" viewBox="0 0 512 512">\n' +
-        '  <path d="M256 103.278c-39.429 0-71.505 32.077-71.505 71.505 0 39.429 32.077 71.505 71.505 71.505s71.505-32.077 71.505-71.505-32.076-71.505-71.505-71.505z"/>\n' +
-        '  <path d="M256 0C158.107 0 78.465 79.642 78.465 177.535c0 40.042 28.089 106.034 83.486 196.143 40.502 65.88 81.577 121.48 81.987 122.033L256 512l12.062-16.289c.41-.553 41.485-56.153 81.987-122.033 55.397-90.109 83.486-156.101 83.486-196.143C433.535 79.642 353.893 0 256 0zm0 276.306c-55.98 0-101.522-45.543-101.522-101.522 0-55.98 45.543-101.522 101.522-101.522s101.522 45.543 101.522 101.522c0 55.979-45.542 101.522-101.522 101.522z"/>\n' +
-        '</svg>\n'
-    );
-};
-
 interface SvgProps {
     viewBox: string;
     className: string;
@@ -134,3 +113,15 @@ export const WorldSvg = ({ viewBox: viewBox, className: className }: SvgProps) =
         </svg>
     );
 };
+
+// The pictures on the map buttons: line icons that take the colour of the button.
+const mapButtonIcon = (shapes: string) =>
+    '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    `stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes}</svg>`;
+
+export const getExpandMapSvgIcon = () => mapButtonIcon('<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>');
+
+export const getResetPositionSvgIcon = () =>
+    mapButtonIcon(
+        '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+    );
