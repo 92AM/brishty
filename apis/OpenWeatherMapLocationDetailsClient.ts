@@ -11,5 +11,10 @@ export const openWeatherMapLocationDetailsClient = async (
 
     const url = `https://api.openweathermap.org/data/2.5/weather?q=${locationName}&appid=${OPEN_WEATHER_MAP_API_KEY}`;
 
-    return await fetchResponseFromClientOrCache(url, cacheExpiryInMillisecond);
+    const response = await fetchResponseFromClientOrCache(url, cacheExpiryInMillisecond);
+    // A refusal (bad key, rate limit, unknown city) has no location in it. Never log the URL: it holds the key.
+    if (!response.coord) {
+        throw new Error(`OpenWeatherMap request for ${locationName} failed: ${response.cod} ${response.message}`);
+    }
+    return response;
 };

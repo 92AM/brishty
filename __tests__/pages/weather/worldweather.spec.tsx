@@ -1,5 +1,6 @@
 import React from 'react';
-import WorldWeather from '../../../pages/weather/worldweather';
+import { GetServerSidePropsContext } from 'next';
+import WorldWeather, { getServerSideProps } from '../../../pages/weather/worldweather';
 import { getCurrentWeatherOfLocations } from '../../../services/WeatherDetailsService';
 import { MORE_WORLD_TOP_SEARCH_LOCATIONS } from '../../../utility/StaticLocationsFactory';
 import { PARIS_CURRENT_WEATHER, TOKYO_CURRENT_WEATHER } from '../fixtures';
@@ -25,21 +26,27 @@ const WORLD_WEATHER = [
 describe('World weather page', () => {
     beforeEach(() => jest.clearAllMocks());
 
-    describe('getInitialProps', () => {
+    describe('getServerSideProps', () => {
+        const loadProps = () => getServerSideProps({} as GetServerSidePropsContext);
+
+        it('should load the weather on the server only, where the API key is', () => {
+            expect((WorldWeather as any).getInitialProps).toBeUndefined();
+        });
+
         it('should load the weather of the top locations in the rest of the world', async () => {
             getCurrentWeatherOfLocationsMock.mockResolvedValue(WORLD_WEATHER);
 
-            const props = await WorldWeather.getInitialProps();
+            const result = await loadProps();
 
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledTimes(1);
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledWith(MORE_WORLD_TOP_SEARCH_LOCATIONS);
-            expect(props).toEqual({ worldTopLocationsWeathers: WORLD_WEATHER });
+            expect(result).toStrictEqual({ props: { worldTopLocationsWeathers: WORLD_WEATHER } });
         });
 
         it('should fail when the weather cannot be loaded, so Next.js shows the error page', async () => {
             getCurrentWeatherOfLocationsMock.mockRejectedValue(new Error('OpenWeatherMap is down'));
 
-            await expect(WorldWeather.getInitialProps()).rejects.toThrow('OpenWeatherMap is down');
+            await expect(loadProps()).rejects.toThrow('OpenWeatherMap is down');
         });
     });
 

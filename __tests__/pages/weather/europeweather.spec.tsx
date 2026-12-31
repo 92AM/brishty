@@ -1,5 +1,6 @@
 import React from 'react';
-import EuropeWeather from '../../../pages/weather/europeweather';
+import { GetServerSidePropsContext } from 'next';
+import EuropeWeather, { getServerSideProps } from '../../../pages/weather/europeweather';
 import { getCurrentWeatherOfLocations } from '../../../services/WeatherDetailsService';
 import { MORE_EUROPEAN_TOP_SEARCH_LOCATIONS } from '../../../utility/StaticLocationsFactory';
 import { LONDON_CURRENT_WEATHER, PARIS_CURRENT_WEATHER } from '../fixtures';
@@ -25,21 +26,27 @@ const EUROPE_WEATHER = [
 describe('Europe weather page', () => {
     beforeEach(() => jest.clearAllMocks());
 
-    describe('getInitialProps', () => {
+    describe('getServerSideProps', () => {
+        const loadProps = () => getServerSideProps({} as GetServerSidePropsContext);
+
+        it('should load the weather on the server only, where the API key is', () => {
+            expect((EuropeWeather as any).getInitialProps).toBeUndefined();
+        });
+
         it('should load the weather of the top European locations', async () => {
             getCurrentWeatherOfLocationsMock.mockResolvedValue(EUROPE_WEATHER);
 
-            const props = await EuropeWeather.getInitialProps();
+            const result = await loadProps();
 
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledTimes(1);
             expect(getCurrentWeatherOfLocationsMock).toHaveBeenCalledWith(MORE_EUROPEAN_TOP_SEARCH_LOCATIONS);
-            expect(props).toEqual({ europeTopLocationsWeathers: EUROPE_WEATHER });
+            expect(result).toStrictEqual({ props: { europeTopLocationsWeathers: EUROPE_WEATHER } });
         });
 
         it('should fail when the weather cannot be loaded, so Next.js shows the error page', async () => {
             getCurrentWeatherOfLocationsMock.mockRejectedValue(new Error('OpenWeatherMap is down'));
 
-            await expect(EuropeWeather.getInitialProps()).rejects.toThrow('OpenWeatherMap is down');
+            await expect(loadProps()).rejects.toThrow('OpenWeatherMap is down');
         });
     });
 
