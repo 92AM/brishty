@@ -6,9 +6,11 @@ import {
     GA_EVENT_NAVIGATED_CONTACT_US_ID,
     GA_EVENT_NAVIGATED_ICONS_ID,
     GA_EVENT_NAVIGATED_PRIVACY_POLICY_ID,
+    GA_EVENT_OPENED_TIP_JAR_ID,
+    TIP_JAR_URL,
 } from '../utility/constants';
 
-const Footer = () => {
+const Footer = ({ tipJarUrl = TIP_JAR_URL }: { tipJarUrl?: string }) => {
     // Added once the page is in the browser: pages built ahead of time would otherwise carry the year of the last
     // deploy, which stops matching the visitor's year on 1 January.
     const [year, setYear] = useState<number>();
@@ -93,6 +95,26 @@ const Footer = () => {
                                         Icons
                                     </a>
                                 </li>
+                                {tipJarUrl && (
+                                    <li className=" md:mr-6 cursor-pointer pt-4 lg:py-0">
+                                        <a
+                                            className="hover:underline"
+                                            href={tipJarUrl}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={() =>
+                                                fireGoogleAnalyticsEvent({
+                                                    action: 'opened-tip-jar',
+                                                    category: 'navigated',
+                                                    label: `User clicked the buy me a coffee link.`,
+                                                    value: GA_EVENT_OPENED_TIP_JAR_ID,
+                                                })
+                                            }
+                                        >
+                                            Buy me a coffee
+                                        </a>
+                                    </li>
+                                )}
                             </ul>
                         </div>
                     </div>
@@ -124,6 +146,30 @@ const Footer = () => {
                                     CC BY 4.0
                                 </a>
                                 )
+                            </span>
+                        </div>
+                    </div>
+                    <div className="flex justify-between items-center pt-2">
+                        <div className="text-base text-white text-center px-4 mb-2">
+                            <span>
+                                Location search powered by{' '}
+                                <a
+                                    className="hover:underline"
+                                    href={'https://www.geoapify.com/'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Geoapify
+                                </a>
+                                , ©{'\u00a0'}
+                                <a
+                                    className="hover:underline"
+                                    href={'https://www.openstreetmap.org/copyright'}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    OpenStreetMap contributors
+                                </a>
                             </span>
                         </div>
                     </div>

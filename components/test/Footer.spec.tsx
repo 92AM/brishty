@@ -10,6 +10,7 @@ import {
     GA_EVENT_NAVIGATED_CONTACT_US_ID,
     GA_EVENT_NAVIGATED_ICONS_ID,
     GA_EVENT_NAVIGATED_PRIVACY_POLICY_ID,
+    GA_EVENT_OPENED_TIP_JAR_ID,
 } from '../../utility/constants';
 
 jest.mock('../../utility/BrishtyUtility');
@@ -42,6 +43,47 @@ describe('Footer', () => {
             act(() => root.unmount());
             container.remove();
         }
+    });
+
+    it('should credit Geoapify and OpenStreetMap for the location search, as the free plan requires', () => {
+        render(<Footer />);
+
+        const geoapify = screen.getByRole('link', { name: 'Geoapify' });
+        expect(geoapify).toHaveAttribute('href', 'https://www.geoapify.com/');
+        // Geoapify asks for a link that search engines follow
+        expect(geoapify.getAttribute('rel')).not.toContain('nofollow');
+        expect(screen.getByRole('link', { name: 'OpenStreetMap contributors' })).toHaveAttribute(
+            'href',
+            'https://www.openstreetmap.org/copyright',
+        );
+    });
+
+    describe('the tip jar', () => {
+        const tipJar = () => screen.queryByRole('link', { name: 'Buy me a coffee' });
+
+        it('should not be shown while there is no link for it', () => {
+            render(<Footer tipJarUrl="" />);
+
+            expect(tipJar()).not.toBeInTheDocument();
+        });
+
+        it('should open in a new tab when there is a link', () => {
+            render(<Footer tipJarUrl="https://ko-fi.com/example" />);
+
+            expect(tipJar()).toHaveAttribute('href', 'https://ko-fi.com/example');
+            expect(tipJar()).toHaveAttribute('target', '_blank');
+            expect(tipJar()).toHaveAttribute('rel', 'noopener noreferrer');
+        });
+
+        it('should tell google analytics when it is clicked', () => {
+            render(<Footer tipJarUrl="https://ko-fi.com/example" />);
+
+            fireEvent.click(tipJar() as HTMLElement);
+
+            expect(fireGoogleAnalyticsEventMock).toHaveBeenCalledWith(
+                expect.objectContaining({ action: 'opened-tip-jar', value: GA_EVENT_OPENED_TIP_JAR_ID }),
+            );
+        });
     });
 
     it('should show the logo and the tagline', () => {
