@@ -120,6 +120,27 @@ describe('GenericUtilityService', () => {
             expect(getFormattedDateTime(NOV_14_2023_22_13_20_UTC, 'dddd HH:mm', timeZone)).toEqual(expected);
         });
 
+        // The Node on the live server writes midnight as hour 24. That showed every day of the forecast one
+        // day late, until the browser drew the page again.
+        it.each([
+            ['Europe/London', Date.UTC(2026, 11, 31, 0)],
+            ['Asia/Tokyo', Date.UTC(2026, 11, 30, 15)],
+        ])('should keep the day right at midnight in %s, when it is written as hour 24', (timeZone, midnight) => {
+            const formatToParts = Intl.DateTimeFormat.prototype.formatToParts;
+            const spy = jest
+                .spyOn(Intl.DateTimeFormat.prototype, 'formatToParts')
+                .mockImplementation(function (this: Intl.DateTimeFormat, date) {
+                    return formatToParts
+                        .call(this, date)
+                        .map((part) =>
+                            part.type === 'hour' && Number(part.value) === 0 ? { ...part, value: '24' } : part,
+                        );
+                });
+
+            expect(getFormattedDateTime(String(midnight / 1000), 'dddd HH:mm', timeZone)).toEqual('Thursday 00:00');
+            spy.mockRestore();
+        });
+
         it('should follow daylight saving changes for each time, not once for the whole page', () => {
             // London switched from GMT to BST at 01:00 UTC on 31 March 2024
             const justBefore = String(Date.UTC(2024, 2, 31, 0, 30) / 1000);

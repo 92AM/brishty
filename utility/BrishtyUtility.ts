@@ -30,7 +30,9 @@ const getUtcOffsetInMinutes = (unixSeconds: number, timeZone: string): number | 
             part('year'),
             part('month') - 1,
             part('day'),
-            part('hour'),
+            // Some versions of Node, including the one the live server runs, write midnight as hour 24. Left as it is,
+            // that counts as the next day.
+            part('hour') % 24,
             part('minute'),
             part('second'),
         );
